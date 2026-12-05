@@ -1,574 +1,786 @@
 <!DOCTYPE html>
 <!--
-  index.html = the CONTENT of your website (text, sections, pictures).
-  style.css  = the DESIGN (colors for light and dark theme, layouts, animations).
-  script.js  = the INTERACTION (theme switch, 3D brain, demo, calculator, tabs).
+  ONARIMA AI website, version 6.
+  index.html  = the CONTENT (text and sections, in reading order).
+  style.css   = the DESIGN (colours for both themes, layout, motion).
+  script.js   = the BEHAVIOUR (theme and motion switches, 3D brain, tabs, agent trace, calculator).
+  theme.js    = a tiny file that applies the saved theme before the page draws.
+  vendor/     = third-party code we host ourselves (Three.js for the 3D brain).
   Search this file for "TODO" to find every placeholder you still need to fill in.
 -->
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="dark" data-motion="full">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ONARIMA AI | AI engineering studio: agents, LLMs, machine learning and data</title>
-  <meta name="description" content="ONARIMA AI designs, builds and deploys AI systems: AI agents and automation, generative AI and RAG, chatbots, machine learning, data analytics and MLOps.">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
 
-  <!-- Runs before the page draws, so the saved theme is applied with no flash -->
-  <script>
-    try {
-      const saved = localStorage.getItem("theme");
-      const prefersLight = window.matchMedia("(prefers-color-scheme: light)").matches;
-      document.documentElement.dataset.theme = saved || (prefersLight ? "light" : "dark");
-    } catch (e) {}
-  </script>
+  <!-- Security: only allow files from this site, Google Fonts and the Google Map. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; frame-src https://maps.google.com https://www.google.com; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' mailto:">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
 
+  <title>ONARIMA AI | AI engineering studio for agents, LLMs, machine learning and data</title>
+  <meta name="description" content="ONARIMA AI designs, builds and runs production AI: agents and automation, LLM and RAG systems, conversational AI, machine learning, data engineering and MLOps.">
+  <meta name="theme-color" content="#07070c">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="ONARIMA AI | AI engineering studio">
+  <meta property="og:description" content="Agents, LLM systems, machine learning and data, engineered and observable.">
+  <meta property="og:url" content="https://nikgarhwal.github.io/">
+
+  <script src="theme.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&display=swap">
   <link rel="stylesheet" href="style.css">
-
-  <!-- Three.js: a free library for 3D graphics in the browser (used for the brain) -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
   <script src="script.js" defer></script>
 </head>
 <body>
+  <a class="skip" href="#main">Skip to content</a>
 
-  <div class="aurora" aria-hidden="true"><span class="orb orb-1"></span><span class="orb orb-2"></span></div>
-
-  <!-- ===================================== HEADER ===================================== -->
-  <div class="announce">
-    <span class="dot"></span> Free AI discovery calls are open for January 2027 <a href="#contact">Book yours →</a>
-  </div>
-
+  <!-- ============================== HEADER ============================== -->
   <header class="nav" id="nav">
-    <div class="nav-inner">
-      <a href="#" class="logo"><span class="logo-mark"></span>ONARIMA <b>AI</b></a>
+    <div class="wrap nav-inner">
+      <a href="#top" class="logo" aria-label="ONARIMA AI home">
+        <svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="10" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="16" cy="16" r="3.5" class="logo-core"/></svg>
+        <span>ONARIMA<b>AI</b></span>
+      </a>
 
-      <nav class="nav-links" id="navLinks">
+      <nav class="nav-links" id="navLinks" aria-label="Main">
         <div class="has-mega">
-          <a href="#services" class="mega-trigger">Capabilities <span class="caret-down">▾</span></a>
-          <div class="mega">
-            <a href="#services" data-goto="strategy"><b>AI Strategy and Advisory</b><span>Audits, roadmaps, proofs of concept</span></a>
-            <a href="#services" data-goto="genai"><b>Generative AI and LLMs</b><span>LLM apps, RAG, fine-tuning</span></a>
-            <a href="#services" data-goto="agents"><b>AI Agents and Automation</b><span>Agents, workflows, document AI</span></a>
-            <a href="#services" data-goto="conversational"><b>Conversational AI</b><span>Chat, WhatsApp, voice assistants</span></a>
-            <a href="#services" data-goto="ml"><b>Machine Learning</b><span>Prediction, NLP, computer vision</span></a>
-            <a href="#services" data-goto="data"><b>Data Engineering and BI</b><span>Pipelines, dashboards, reporting</span></a>
-            <a href="#services" data-goto="mlops"><b>MLOps and Deployment</b><span>APIs, cloud, monitoring</span></a>
-            <a href="#calculator" class="mega-cta"><b>Estimate your savings →</b><span>Try the 30-second calculator</span></a>
+          <button class="mega-trigger" aria-expanded="false" aria-controls="mega">Capabilities <span class="caret" aria-hidden="true"></span></button>
+          <div class="mega" id="mega">
+            <div class="mega-grid">
+              <a href="#capabilities" data-goto="strategy"><i>01</i><b>AI strategy</b><span>Audits, roadmaps, proofs of concept</span></a>
+              <a href="#capabilities" data-goto="genai"><i>02</i><b>LLM and RAG systems</b><span>Grounded answers, fine-tuning, evals</span></a>
+              <a href="#capabilities" data-goto="agents"><i>03</i><b>Agents and automation</b><span>Tool-using agents, workflows, documents</span></a>
+              <a href="#capabilities" data-goto="conversational"><i>04</i><b>Conversational AI</b><span>Web, WhatsApp and voice assistants</span></a>
+              <a href="#capabilities" data-goto="ml"><i>05</i><b>Machine learning</b><span>Prediction, NLP, computer vision</span></a>
+              <a href="#capabilities" data-goto="data"><i>06</i><b>Data and BI</b><span>Pipelines, models, dashboards</span></a>
+              <a href="#capabilities" data-goto="mlops"><i>07</i><b>MLOps</b><span>Serving, monitoring, observability</span></a>
+              <a href="#contact" class="mega-cta"><i>→</i><b>Not sure where to start?</b><span>Book a free discovery call</span></a>
+            </div>
           </div>
         </div>
-        <a href="#industries">Industries</a>
+        <a href="#observability">How we build</a>
         <a href="#work">Work</a>
-        <a href="#process">Process</a>
+        <a href="#engage">Engage</a>
         <a href="#about">About</a>
         <a href="#faq">FAQ</a>
       </nav>
 
       <div class="nav-actions">
-        <!-- Light / dark switch -->
-        <button class="theme-toggle" id="themeToggle" aria-label="Switch between light and dark theme">
-          <span class="icon-sun">☀</span><span class="icon-moon">☾</span>
+        <button class="icon-btn" id="motionToggle" aria-pressed="false" title="Calm motion">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9c3-3 6 3 9 0s6 3 9 0M3 15c3-3 6 3 9 0s6 3 9 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <span class="sr">Calm motion</span>
         </button>
-        <a href="#contact" class="btn btn-volt btn-small nav-cta">Book a call <span class="arrow">→</span></a>
-        <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false"><span></span><span></span></button>
+        <button class="icon-btn" id="themeToggle" title="Switch light or dark theme">
+          <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+          <span class="sr">Switch light or dark theme</span>
+        </button>
+        <a href="#contact" class="btn btn-volt btn-sm nav-cta">Book a call</a>
+        <button class="icon-btn burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks"><span></span><span></span></button>
       </div>
     </div>
   </header>
 
-  <main>
-    <!-- ===================================== HERO ===================================== -->
-    <section class="hero">
-      <div class="hero-text">
-        <p class="pill reveal"><span class="dot"></span> AI engineering studio · India and Africa</p>
-        <h1 class="reveal">Intelligence, <em>engineered</em> for your business.</h1>
-        <p class="lead reveal">We design, build and deploy AI systems, from autonomous agents to custom-trained models, that cut busywork, sharpen decisions and grow with you.</p>
-        <div class="hero-cta reveal">
-          <a href="#contact" class="btn btn-volt">Book a free discovery call <span class="arrow">→</span></a>
-          <a href="#services" class="btn btn-ghost">Explore capabilities</a>
-        </div>
-        <p class="trust reveal">Model-agnostic: <span>Claude</span><span>GPT</span><span>Gemini</span><span>Llama</span><span>Mistral</span></p>
-      </div>
-
-      <!-- The 3D brain is drawn inside this box by script.js -->
-      <div class="brain-box reveal" id="brainBox" aria-label="Interactive 3D brain made of glowing neurons">
-        <canvas id="brain"></canvas>
-        <span class="float-tag t1">Agents</span>
-        <span class="float-tag t2">RAG</span>
-        <span class="float-tag t3">Vision</span>
-        <span class="float-tag t4">Forecasting</span>
-        <span class="brain-hint">Drag to rotate</span>
-      </div>
-    </section>
-
-    <section class="marquee" aria-label="Tools we build with">
-      <div class="marquee-track">
-        <span>Python</span><span>PyTorch</span><span>LangChain</span><span>LangGraph</span><span>n8n</span><span>Hugging Face</span><span>CrewAI</span><span>AutoGen</span><span>Power BI</span><span>FastAPI</span><span>Docker</span><span>Pandas</span>
-        <span aria-hidden="true">Python</span><span aria-hidden="true">PyTorch</span><span aria-hidden="true">LangChain</span><span aria-hidden="true">LangGraph</span><span aria-hidden="true">n8n</span><span aria-hidden="true">Hugging Face</span><span aria-hidden="true">CrewAI</span><span aria-hidden="true">AutoGen</span><span aria-hidden="true">Power BI</span><span aria-hidden="true">FastAPI</span><span aria-hidden="true">Docker</span><span aria-hidden="true">Pandas</span>
-      </div>
-    </section>
-
-    <!-- ===================================== LIVE DEMO ===================================== -->
-    <section id="demo" class="demo">
-      <div class="center-head">
-        <p class="eyebrow reveal">Live demo</p>
-        <h2 class="reveal">Watch an AI agent <em>do the work.</em></h2>
-        <p class="section-intro reveal">Pick a task below. This is the kind of system we build: it reads, decides and acts, then reports back.</p>
-      </div>
-
-      <div class="console-wrap reveal">
-        <!-- MASCOT "Nari": eyes follow your mouse -->
-        <div class="nari-spot">
-          <div class="bubble" id="bubble">Hi, I'm Nari! Pick a task.</div>
-          <svg class="nari" viewBox="0 0 120 130" role="img" aria-label="Nari, the ONARIMA AI mascot">
-            <defs>
-              <linearGradient id="nariBody" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stop-color="#9d8cff"/><stop offset="0.6" stop-color="#6a7dff"/><stop offset="1" stop-color="#3fe0d0"/>
-              </linearGradient>
-            </defs>
-            <ellipse class="nari-shadow" cx="60" cy="124" rx="30" ry="4"/>
-            <g class="nari-float">
-              <line x1="60" y1="22" x2="60" y2="9" stroke="#c9ccff" stroke-width="3" stroke-linecap="round"/>
-              <circle class="nari-antenna" cx="60" cy="8" r="5.5" fill="#c8f542"/>
-              <rect x="3" y="52" width="10" height="22" rx="5" fill="#7a6cf0"/>
-              <rect x="107" y="52" width="10" height="22" rx="5" fill="#35c3b6"/>
-              <rect x="10" y="20" width="100" height="84" rx="36" fill="url(#nariBody)"/>
-              <ellipse cx="38" cy="34" rx="16" ry="7" fill="#fff" opacity="0.28"/>
-              <rect x="22" y="40" width="76" height="44" rx="22" fill="#0b0b14"/>
-              <g class="nari-eyes">
-                <rect class="eye" x="41" y="51" width="11" height="19" rx="5.5" fill="#c8f542"/>
-                <rect class="eye" x="68" y="51" width="11" height="19" rx="5.5" fill="#c8f542"/>
-              </g>
-              <path d="M53 76 Q60 80 67 76" stroke="#c8f542" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-            </g>
-          </svg>
-        </div>
-
-        <div class="console">
-          <div class="console-top">
-            <span class="lights"><i></i><i></i><i></i></span>
-            <span class="console-title">nari-agent</span>
-            <span class="status"><span class="dot"></span> running</span>
+  <main id="main">
+    <!-- ============================== 00 HERO ============================== -->
+    <section class="hero" id="top">
+      <div class="hero-grid-bg" aria-hidden="true"></div>
+      <div class="wrap hero-inner">
+        <div class="hero-copy">
+          <p class="kicker reveal"><span class="live-dot"></span>AI engineering studio · India · Africa · Remote</p>
+          <h1 class="reveal">Intelligence,<br><span class="grad">engineered</span> for<br>real work.</h1>
+          <p class="lead reveal">We design, build and run AI systems that take real work off your team: agents that finish tasks, assistants grounded in your documents, and models that predict what happens next. Every system is measured, traced and yours to keep.</p>
+          <div class="cta-row reveal">
+            <a href="#contact" class="btn btn-volt">Book a free discovery call <span class="arr" aria-hidden="true">→</span></a>
+            <a href="#capabilities" class="btn btn-line">See capabilities</a>
           </div>
-          <p class="prompt"><span class="prompt-sign">›</span> <span id="typed"></span><span class="caret"></span></p>
-          <ol class="steps-live" id="steps"></ol>
+          <dl class="hero-facts reveal">
+            <div><dt>Model-agnostic</dt><dd>Claude · GPT · Gemini · Llama · Mistral</dd></div>
+            <div><dt>Delivery</dt><dd>Prototype in 2 to 4 weeks</dd></div>
+            <div><dt>Ownership</dt><dd>Your code, data and models</dd></div>
+          </dl>
         </div>
+
+        <figure class="brain-stage reveal" id="brainBox" aria-label="Interactive 3D brain. Each region stands for one of our seven capabilities.">
+          <canvas id="brain"></canvas>
+          <span class="corner c-tl" aria-hidden="true"></span><span class="corner c-tr" aria-hidden="true"></span>
+          <span class="corner c-bl" aria-hidden="true"></span><span class="corner c-br" aria-hidden="true"></span>
+          <figcaption class="hud hud-top" aria-hidden="true"><span>ONARIMA / CORTEX</span><span id="hudRegion">ALL REGIONS</span></figcaption>
+          <div class="hud hud-bottom" aria-hidden="true"><span>Drag to rotate</span><span><b id="hudNeurons">0</b> neurons · <b id="hudSparks">0</b> signals</span></div>
+        </figure>
       </div>
 
-      <div class="chips reveal" id="chips">
-        <button class="chip active" data-demo="0">Workflow automation</button>
-        <button class="chip" data-demo="1">Document chatbot</button>
-        <button class="chip" data-demo="2">Model fine-tuning</button>
-        <button class="chip" data-demo="3">Sales dashboard</button>
+      <!-- Capability index: hover a cell to light up its region of the brain -->
+      <div class="wrap">
+        <ol class="cap-index reveal" id="capIndex" aria-label="Seven capabilities">
+          <li><a href="#capabilities" data-goto="strategy" data-region="0"><i>01</i>AI strategy</a></li>
+          <li><a href="#capabilities" data-goto="genai" data-region="1"><i>02</i>LLM and RAG</a></li>
+          <li><a href="#capabilities" data-goto="agents" data-region="2"><i>03</i>Agents</a></li>
+          <li><a href="#capabilities" data-goto="conversational" data-region="3"><i>04</i>Conversational</a></li>
+          <li><a href="#capabilities" data-goto="ml" data-region="4"><i>05</i>Machine learning</a></li>
+          <li><a href="#capabilities" data-goto="data" data-region="5"><i>06</i>Data and BI</a></li>
+          <li><a href="#capabilities" data-goto="mlops" data-region="6"><i>07</i>MLOps</a></li>
+        </ol>
       </div>
     </section>
 
-    <!-- ===================================== CAPABILITIES ===================================== -->
-    <section id="services">
-      <p class="eyebrow reveal">Capabilities</p>
-      <h2 class="reveal">Seven capabilities. <em>One accountable team.</em></h2>
-      <p class="section-intro reveal">Everything an AI project needs, from the first workshop to a model serving real users. Choose a capability to see what we deliver.</p>
-
-      <div class="svc reveal">
-        <div class="svc-tabs" role="tablist">
-          <button class="svc-tab active" data-tab="strategy"><span>01</span>AI Strategy and Advisory</button>
-          <button class="svc-tab" data-tab="genai"><span>02</span>Generative AI and LLMs</button>
-          <button class="svc-tab" data-tab="agents"><span>03</span>AI Agents and Automation</button>
-          <button class="svc-tab" data-tab="conversational"><span>04</span>Conversational AI</button>
-          <button class="svc-tab" data-tab="ml"><span>05</span>Machine Learning</button>
-          <button class="svc-tab" data-tab="data"><span>06</span>Data Engineering and BI</button>
-          <button class="svc-tab" data-tab="mlops"><span>07</span>MLOps and Deployment</button>
-        </div>
-
-        <div class="svc-panels">
-          <div class="svc-panel active" id="tab-strategy">
-            <p class="svc-kicker">Know where AI pays off</p>
-            <h3>AI Strategy and Advisory</h3>
-            <p class="svc-sum">Before you spend on AI, we find exactly where it will earn its keep. We study your workflows and data, rank opportunities by return, and validate the best one with a working prototype.</p>
-            <div class="svc-items">
-              <div><b>AI readiness assessment</b><p>A scored review of your processes, data maturity and tooling.</p></div>
-              <div><b>Opportunity mapping and ROI</b><p>Use cases ranked by impact, effort and payback period.</p></div>
-              <div><b>Proof of concept</b><p>A working prototype on your real data in two to four weeks.</p></div>
-              <div><b>AI governance and compliance</b><p>Safe-use policies, bias checks and India's DPDP Act 2023 readiness.</p></div>
+    <!-- ============================== 01 CAPABILITIES ============================== -->
+    <section class="sec" id="capabilities">
+      <div class="wrap">
+        <header class="sec-head">
+          <p class="label reveal"><span>01</span>Capabilities</p>
+          <div>
+            <h2 class="reveal">Seven capabilities. <span class="dim">One accountable team, from first workshop to production.</span></h2>
+          </div>
+        </header>
+        <div class="cap-grid">
+          <article class="cap-card c-wide reveal" id="cap-genai">
+            <div class="cap-art"><svg viewBox="0 0 320 170" aria-hidden="true">
+  <g class="g-doc"><rect x="18" y="34" width="56" height="72" rx="6" class="g-card"/><rect x="28" y="48" width="34" height="4" rx="2" class="g-ln"/><rect x="28" y="58" width="28" height="4" rx="2" class="g-ln"/><rect class="g-hit" x="28" y="68" width="36" height="4" rx="2"/><rect x="28" y="78" width="24" height="4" rx="2" class="g-ln"/></g>
+  <g class="g-doc"><rect x="30" y="58" width="56" height="72" rx="6" class="g-card"/><rect x="40" y="72" width="34" height="4" rx="2" class="g-ln"/><rect class="g-hit g-hit2" x="40" y="82" width="30" height="4" rx="2"/><rect x="40" y="92" width="36" height="4" rx="2" class="g-ln"/></g>
+  <path id="ragPath" d="M92 92 C 120 92, 120 70, 150 70" class="g-wire"/>
+  <rect x="150" y="54" width="44" height="32" rx="8" class="g-node g-node-hi"/><text x="172" y="74" text-anchor="middle" class="g-t g-tx">LLM</text>
+  <path d="M194 70 C 210 70, 210 70, 222 70" class="g-wire"/>
+  <rect x="222" y="40" width="86" height="60" rx="10" class="g-card"/>
+  <rect x="232" y="52" width="62" height="4" rx="2" class="g-ln"/><rect x="232" y="62" width="50" height="4" rx="2" class="g-ln"/><rect x="232" y="72" width="58" height="4" rx="2" class="g-ln"/>
+  <g class="g-cite"><rect x="224" y="108" width="88" height="20" rx="10" class="g-chip"/><text x="268" y="122" text-anchor="middle" class="g-t g-chip-t">p.12 · cited</text></g>
+  <circle r="3.5" class="g-spark"><animateMotion dur="2.2s" repeatCount="indefinite"><mpath href="#ragPath"/></animateMotion></circle>
+</svg></div>
+            <div class="cap-body">
+              <p class="cap-num"><i>02</i>Language models that know your business</p>
+              <h3>LLM and RAG systems</h3>
+              <p class="cap-line">Answers grounded in your own documents, with every source cited.</p>
+              <ul class="cap-chips"><li>RAG</li><li>Fine-tuning</li><li>Evals</li><li>Guardrails</li></ul>
+              <button class="cap-more" data-open="d-genai" aria-haspopup="dialog">What you get <span aria-hidden="true">+</span></button>
             </div>
-            <div class="svc-meta"><div><span>Deliverables</span>Assessment report · Prioritised roadmap · Prototype · Team workshop</div><div><span>Tools</span>Python · Jupyter · LLM APIs · Miro</div></div>
-          </div>
-
-          <div class="svc-panel" id="tab-genai">
-            <p class="svc-kicker">Language models that know your business</p>
-            <h3>Generative AI and LLM Solutions</h3>
-            <p class="svc-sum">Applications powered by large language models that read, write, summarise and reason over your own information, with sources you can check.</p>
-            <div class="svc-items">
-              <div><b>LLM application development</b><p>Copilots, summarisers and extractors built into your products.</p></div>
-              <div><b>RAG knowledge systems</b><p>Answers grounded in your documents, with every source cited.</p></div>
-              <div><b>Domain fine-tuning</b><p>Open models adapted to your field with LoRA, QLoRA, SFT and DPO.</p></div>
-              <div><b>Evaluation and guardrails</b><p>Accuracy benchmarks, safety filters and prompt testing before launch.</p></div>
+          </article>
+          <article class="cap-card c-mid reveal" id="cap-agents">
+            <div class="cap-art"><svg viewBox="0 0 320 170" aria-hidden="true">
+  <path id="agPath" d="M44 85 L 110 85 L 160 40 L 210 85 L 160 130 L 110 85" class="g-wire g-wire-faint"/>
+  <path d="M210 85 L 276 85" class="g-wire"/>
+  <rect x="14" y="70" width="60" height="30" rx="8" class="g-node"/><text x="44" y="89" text-anchor="middle" class="g-t g-tx">START</text>
+  <rect x="84" y="70" width="52" height="30" rx="8" class="g-node g-node-hi"/><text x="110" y="89" text-anchor="middle" class="g-t g-tx">PLAN</text>
+  <rect x="132" y="24" width="56" height="30" rx="8" class="g-node g-tool"/><text x="160" y="43" text-anchor="middle" class="g-t g-tx">CRM</text>
+  <rect x="132" y="116" width="56" height="30" rx="8" class="g-node g-tool"/><text x="160" y="135" text-anchor="middle" class="g-t g-tx">EMAIL</text>
+  <rect x="184" y="70" width="52" height="30" rx="8" class="g-node"/><text x="210" y="89" text-anchor="middle" class="g-t g-tx">CHECK</text>
+  <rect x="250" y="70" width="58" height="30" rx="8" class="g-node g-done"/><text x="279" y="89" text-anchor="middle" class="g-t g-done-t">DONE ✓</text>
+  <circle r="4" class="g-spark"><animateMotion dur="4s" repeatCount="indefinite"><mpath href="#agPath"/></animateMotion></circle>
+</svg></div>
+            <div class="cap-body">
+              <p class="cap-num"><i>03</i>Software that finishes the job</p>
+              <h3>Agents and automation</h3>
+              <p class="cap-line">Agents that plan, use your tools and finish multi-step work, with a human check where it matters.</p>
+              <ul class="cap-chips"><li>Tool use</li><li>Multi-agent</li><li>n8n flows</li><li>Documents</li></ul>
+              <button class="cap-more" data-open="d-agents" aria-haspopup="dialog">What you get <span aria-hidden="true">+</span></button>
             </div>
-            <div class="svc-meta"><div><span>Deliverables</span>Production app or API · Evaluation report · Documentation</div><div><span>Tools</span>LangChain · LlamaIndex · Hugging Face · Vector databases · Claude · GPT · Llama</div></div>
-          </div>
-
-          <div class="svc-panel" id="tab-agents">
-            <p class="svc-kicker">Software that finishes the job</p>
-            <h3>AI Agents and Intelligent Automation</h3>
-            <p class="svc-sum">Agents that use tools, call APIs and complete multi-step work across your systems, so your team spends its time on decisions instead of data entry.</p>
-            <div class="svc-items">
-              <div><b>Autonomous agents</b><p>Research, qualify, update records and report without supervision.</p></div>
-              <div><b>Multi-agent systems</b><p>Specialised agents that plan, review and hand off work to each other.</p></div>
-              <div><b>Workflow automation</b><p>AI-driven flows across email, CRM, spreadsheets and 400+ apps.</p></div>
-              <div><b>Intelligent document processing</b><p>Invoices, contracts and forms read, checked and filed automatically.</p></div>
+          </article>
+          <article class="cap-card c-third reveal" id="cap-strategy">
+            <div class="cap-art"><svg viewBox="0 0 320 170" aria-hidden="true">
+  <line x1="40" y1="150" x2="300" y2="150" class="g-axis"/><line x1="40" y1="150" x2="40" y2="14" class="g-axis"/>
+  <line x1="170" y1="18" x2="170" y2="150" class="g-grid"/><line x1="40" y1="82" x2="300" y2="82" class="g-grid"/>
+  <rect x="42" y="16" width="126" height="64" rx="4" class="g-zone"/>
+  <text x="48" y="32" class="g-t g-hi">QUICK WINS</text>
+  <text x="296" y="164" text-anchor="end" class="g-t">EFFORT →</text><text x="14" y="20" class="g-t" transform="rotate(-90 14 20)" text-anchor="end">IMPACT →</text>
+  <circle cx="210" cy="110" r="5" class="g-dot"/><circle cx="250" cy="60" r="7" class="g-dot"/><circle cx="120" cy="120" r="5" class="g-dot"/><circle cx="270" cy="128" r="4" class="g-dot"/><circle cx="215" cy="40" r="5" class="g-dot"/>
+  <circle cx="100" cy="52" r="8" class="g-best"/><circle cx="100" cy="52" r="8" class="g-ring"/>
+  <circle cx="138" cy="64" r="5" class="g-best g-best2"/>
+</svg></div>
+            <div class="cap-body">
+              <p class="cap-num"><i>01</i>Know where AI pays off</p>
+              <h3>AI strategy</h3>
+              <p class="cap-line">We rank your opportunities by return and prove the best one with a prototype.</p>
+              <ul class="cap-chips"><li>Audit</li><li>ROI map</li><li>Prototype</li><li>DPDP</li></ul>
+              <button class="cap-more" data-open="d-strategy" aria-haspopup="dialog">What you get <span aria-hidden="true">+</span></button>
             </div>
-            <div class="svc-meta"><div><span>Deliverables</span>Deployed agent or workflow · Monitoring · Runbook</div><div><span>Tools</span>LangGraph · CrewAI · AutoGen · n8n · Flowise · OCR</div></div>
-          </div>
-
-          <div class="svc-panel" id="tab-conversational">
-            <p class="svc-kicker">Always-on conversations</p>
-            <h3>Conversational AI</h3>
-            <p class="svc-sum">Assistants that answer customers and staff instantly, in their language, on the channels they already use.</p>
-            <div class="svc-items">
-              <div><b>Website assistants</b><p>Answer questions, capture leads and book meetings around the clock.</p></div>
-              <div><b>WhatsApp and messaging bots</b><p>Support, order updates and reminders where customers already chat.</p></div>
-              <div><b>Voice agents</b><p>Natural speech in and out for calls, kiosks and hands-free work.</p></div>
-              <div><b>Internal copilots</b><p>Instant answers on HR, policy and process for your whole team.</p></div>
+          </article>
+          <article class="cap-card c-third reveal" id="cap-conversational">
+            <div class="cap-art"><svg viewBox="0 0 320 170" aria-hidden="true">
+  <g class="g-msg g-m1"><rect x="20" y="18" width="150" height="30" rx="15" class="g-card"/><text x="36" y="37" class="g-t g-tx">Where is my order?</text></g>
+  <g class="g-msg g-m2"><rect x="120" y="58" width="180" height="30" rx="15" class="g-bot"/><text x="136" y="77" class="g-t g-bot-t">Arriving Tuesday · #4471</text></g>
+  <g class="g-msg g-m3"><rect x="20" y="98" width="132" height="30" rx="15" class="g-card"/><text x="36" y="117" class="g-t g-tx">Merci beaucoup !</text></g>
+  <g class="g-msg g-m4"><rect x="226" y="138" width="74" height="24" rx="12" class="g-bot"/><circle cx="248" cy="150" r="3" class="g-typing"/><circle cx="263" cy="150" r="3" class="g-typing g-ty2"/><circle cx="278" cy="150" r="3" class="g-typing g-ty3"/></g>
+  <g class="g-langs"><text x="190" y="30" class="g-t">EN</text><text x="214" y="30" class="g-t">हि</text><text x="236" y="30" class="g-t">FR</text><text x="258" y="30" class="g-t">WO</text></g>
+</svg></div>
+            <div class="cap-body">
+              <p class="cap-num"><i>04</i>Always-on conversations</p>
+              <h3>Conversational AI</h3>
+              <p class="cap-line">Assistants on web, WhatsApp and voice, in your customers’ languages.</p>
+              <ul class="cap-chips"><li>Web chat</li><li>WhatsApp</li><li>Voice</li><li>Handover</li></ul>
+              <button class="cap-more" data-open="d-conversational" aria-haspopup="dialog">What you get <span aria-hidden="true">+</span></button>
             </div>
-            <div class="svc-meta"><div><span>Deliverables</span>Live assistant · Admin dashboard · Conversation analytics</div><div><span>Tools</span>LLM APIs · RAG · WhatsApp Business API · Whisper</div></div>
-          </div>
-
-          <div class="svc-panel" id="tab-ml">
-            <p class="svc-kicker">Predict what happens next</p>
-            <h3>Machine Learning and Data Science</h3>
-            <p class="svc-sum">Custom models that learn from your history to predict, classify and detect, explained clearly so your team trusts and uses them.</p>
-            <div class="svc-items">
-              <div><b>Predictive analytics</b><p>Churn, risk, conversion and demand scoring.</p></div>
-              <div><b>Time-series forecasting</b><p>Sales, inventory and cash-flow forecasts that understand seasons.</p></div>
-              <div><b>Natural language processing</b><p>Sentiment, classification and entity extraction at scale.</p></div>
-              <div><b>Computer vision</b><p>Detection, classification and automated visual inspection.</p></div>
+          </article>
+          <article class="cap-card c-third reveal" id="cap-ml">
+            <div class="cap-art"><svg viewBox="0 0 320 170" aria-hidden="true">
+  <line x1="20" y1="148" x2="304" y2="148" class="g-axis"/>
+  <path d="M20 40 H304 M20 80 H304 M20 120 H304" class="g-grid"/>
+  <path d="M206 92 C 236 80, 266 60, 304 44 L 304 96 C 266 104, 236 112, 206 104 Z" class="g-band"/>
+  <path class="g-hist" d="M20 120 L 46 108 L 72 116 L 98 96 L 124 102 L 150 84 L 176 92 L 206 98"/>
+  <path class="g-fore" d="M206 98 C 236 96, 266 82, 304 70"/>
+  <line x1="206" y1="20" x2="206" y2="148" class="g-now"/><text x="212" y="30" class="g-t g-hi">FORECAST</text>
+  <circle cx="206" cy="98" r="5" class="g-best"/>
+</svg></div>
+            <div class="cap-body">
+              <p class="cap-num"><i>05</i>Predict what happens next</p>
+              <h3>Machine learning</h3>
+              <p class="cap-line">Models that forecast, score and detect, explained so your team trusts them.</p>
+              <ul class="cap-chips"><li>Forecasting</li><li>Scoring</li><li>NLP</li><li>Vision</li></ul>
+              <button class="cap-more" data-open="d-ml" aria-haspopup="dialog">What you get <span aria-hidden="true">+</span></button>
             </div>
-            <div class="svc-meta"><div><span>Deliverables</span>Trained model · Performance report · Notebook · API</div><div><span>Tools</span>scikit-learn · PyTorch · XGBoost · OpenCV · TensorFlow</div></div>
-          </div>
-
-          <div class="svc-panel" id="tab-data">
-            <p class="svc-kicker">The foundation for every AI project</p>
-            <h3>Data Engineering, Analytics and BI</h3>
-            <p class="svc-sum">Reliable, connected data and dashboards that make performance obvious at a glance. Good AI starts with good data.</p>
-            <div class="svc-items">
-              <div><b>Data cleaning and modelling</b><p>Scattered spreadsheets turned into one trustworthy source.</p></div>
-              <div><b>ETL pipelines</b><p>Data flowing automatically from your apps into one place.</p></div>
-              <div><b>Dashboards</b><p>Interactive Power BI, Tableau and Looker Studio reports.</p></div>
-              <div><b>Automated insights</b><p>KPI tracking and plain-language reports in your inbox.</p></div>
+          </article>
+          <article class="cap-card c-half reveal" id="cap-data">
+            <div class="cap-art"><svg viewBox="0 0 320 170" aria-hidden="true">
+  <g><ellipse cx="40" cy="36" rx="22" ry="7" class="g-card"/><rect x="18" y="36" width="44" height="22" class="g-card g-cyl"/><ellipse cx="40" cy="58" rx="22" ry="7" class="g-card"/><text x="40" y="52" text-anchor="middle" class="g-t">CRM</text></g>
+  <g><ellipse cx="40" cy="84" rx="22" ry="7" class="g-card"/><rect x="18" y="84" width="44" height="22" class="g-card g-cyl"/><ellipse cx="40" cy="106" rx="22" ry="7" class="g-card"/><text x="40" y="100" text-anchor="middle" class="g-t">ERP</text></g>
+  <g><ellipse cx="40" cy="132" rx="22" ry="6" class="g-card"/><rect x="18" y="132" width="44" height="18" class="g-card g-cyl"/><ellipse cx="40" cy="150" rx="22" ry="6" class="g-card"/><text x="40" y="146" text-anchor="middle" class="g-t">XLS</text></g>
+  <path id="d1" d="M64 47 C 100 47, 100 85, 128 85" class="g-wire"/><path id="d2" d="M64 95 L 128 85" class="g-wire"/><path id="d3" d="M64 141 C 100 141, 100 85, 128 85" class="g-wire"/>
+  <rect x="128" y="68" width="52" height="34" rx="8" class="g-node g-node-hi"/><text x="154" y="89" text-anchor="middle" class="g-t g-tx">ETL</text>
+  <path d="M180 85 L 200 85" class="g-wire"/>
+  <rect x="200" y="30" width="108" height="112" rx="10" class="g-card"/>
+  <rect class="g-bar" x="214" y="96" width="14" height="34" rx="3"/><rect class="g-bar" x="234" y="80" width="14" height="50" rx="3"/><rect class="g-bar" x="254" y="102" width="14" height="28" rx="3"/><rect class="g-bar g-bar-hi" x="274" y="62" width="14" height="68" rx="3"/>
+  <rect x="214" y="42" width="48" height="5" rx="2.5" class="g-ln"/>
+  <circle r="3" class="g-spark"><animateMotion dur="2s" repeatCount="indefinite"><mpath href="#d1"/></animateMotion></circle>
+  <circle r="3" class="g-spark"><animateMotion dur="2s" begin="0.6s" repeatCount="indefinite"><mpath href="#d3"/></animateMotion></circle>
+</svg></div>
+            <div class="cap-body">
+              <p class="cap-num"><i>06</i>The foundation under every AI project</p>
+              <h3>Data and BI</h3>
+              <p class="cap-line">Scattered data turned into clean pipelines and dashboards people actually use.</p>
+              <ul class="cap-chips"><li>ETL</li><li>Data model</li><li>Power BI</li><li>Alerts</li></ul>
+              <button class="cap-more" data-open="d-data" aria-haspopup="dialog">What you get <span aria-hidden="true">+</span></button>
             </div>
-            <div class="svc-meta"><div><span>Deliverables</span>Clean data model · Pipeline · Dashboard · Insight report</div><div><span>Tools</span>SQL · Pandas · Power BI · Tableau · Looker Studio · Airflow</div></div>
-          </div>
-
-          <div class="svc-panel" id="tab-mlops">
-            <p class="svc-kicker">From notebook to production</p>
-            <h3>MLOps and AI Deployment</h3>
-            <p class="svc-sum">We take AI out of the experiment and into daily use: fast, secure, monitored and easy to improve.</p>
-            <div class="svc-items">
-              <div><b>Model serving and APIs</b><p>Secure endpoints your applications can call at scale.</p></div>
-              <div><b>Cloud or on-premise hosting</b><p>AWS, Google Cloud, Azure, or your own servers for sensitive data.</p></div>
-              <div><b>Monitoring and retraining</b><p>Accuracy, cost and drift tracked, with retraining when needed.</p></div>
-              <div><b>LLM observability</b><p>Every AI response traced, scored and debuggable.</p></div>
+          </article>
+          <article class="cap-card c-half reveal" id="cap-mlops">
+            <div class="cap-art"><svg viewBox="0 0 320 170" aria-hidden="true">
+  <rect x="14" y="14" width="292" height="142" rx="10" class="g-card"/>
+  <circle cx="30" cy="32" r="4" class="g-ok"/><text x="40" y="36" class="g-t g-tx">api / legal-assistant · healthy</text>
+  <path d="M28 104 L 52 98 L 76 102 L 100 90 L 124 96 L 148 86 L 172 92 L 196 80 L 220 88 L 244 82 L 268 86 L 292 78" class="g-spark-line"/>
+  <line x1="28" y1="70" x2="292" y2="70" class="g-limit"/><text x="292" y="64" text-anchor="end" class="g-t">SLO 500 ms</text>
+  <g class="g-stat"><text x="28" y="132" class="g-t">P95</text><text x="28" y="146" class="g-t g-tx">220 ms</text></g>
+  <g class="g-stat"><text x="104" y="132" class="g-t">UPTIME</text><text x="104" y="146" class="g-t g-tx">99.95%</text></g>
+  <g class="g-stat"><text x="190" y="132" class="g-t">DRIFT</text><text x="190" y="146" class="g-t g-hi">stable</text></g>
+  <circle cx="292" cy="78" r="4" class="g-best"/>
+</svg></div>
+            <div class="cap-body">
+              <p class="cap-num"><i>07</i>From notebook to production</p>
+              <h3>MLOps and deployment</h3>
+              <p class="cap-line">Secure APIs, monitoring and tracing so AI keeps working after launch.</p>
+              <ul class="cap-chips"><li>APIs</li><li>CI/CD</li><li>Monitoring</li><li>Tracing</li></ul>
+              <button class="cap-more" data-open="d-mlops" aria-haspopup="dialog">What you get <span aria-hidden="true">+</span></button>
             </div>
-            <div class="svc-meta"><div><span>Deliverables</span>Production deployment · CI/CD pipeline · Monitoring dashboard</div><div><span>Tools</span>FastAPI · Docker · GitHub Actions · MLflow · LangSmith</div></div>
-          </div>
+          </article>
         </div>
       </div>
     </section>
 
-    <!-- ===================================== ROI CALCULATOR ===================================== -->
-    <section id="calculator" class="calc-section">
-      <div class="calc">
-        <div class="calc-copy">
-          <p class="eyebrow reveal">Savings estimator</p>
-          <h2 class="reveal">How much time could AI <em>give back?</em></h2>
-          <p class="reveal">Move the sliders to match your team. We assume AI can take over a share of repetitive work such as data entry, reporting and answering routine questions.</p>
-          <div class="calc-out reveal">
-            <div><span class="out" id="outHours">0</span><p>hours saved per month</p></div>
-            <div><span class="out" id="outMonth">₹0</span><p>saved per month</p></div>
-            <div class="big"><span class="out" id="outYear">₹0</span><p>potential yearly savings</p></div>
+    <!-- ============================== 02 OBSERVABILITY (agent trace) ============================== -->
+    <section class="sec sec-alt" id="observability">
+      <div class="wrap">
+        <header class="sec-head">
+          <p class="label reveal"><span>02</span>How we build</p>
+          <div>
+            <h2 class="reveal">Nothing is a black box. <span class="dim">Every step an agent takes is traced, timed and scored.</span></h2>
+            <p class="intro reveal">Choose a task. You will see the same view we use to test and monitor the systems we ship: each step, how long it took, what it cost and how well it scored.</p>
           </div>
-          <p class="small">An estimate, not a quote. A discovery call gives you real numbers.</p>
-        </div>
-        <div class="calc-inputs reveal">
-          <label>People doing repetitive work <output id="vPeople">5</output>
-            <input type="range" id="people" min="1" max="50" value="5"></label>
-          <label>Hours each spends on it per week <output id="vHours">10</output>
-            <input type="range" id="hours" min="1" max="40" value="10"></label>
-          <label>Average hourly cost (₹) <output id="vCost">400</output>
-            <input type="range" id="cost" min="100" max="3000" step="50" value="400"></label>
-          <label>Share AI can automate <output id="vShare">50%</output>
-            <input type="range" id="share" min="20" max="80" step="5" value="50"></label>
-          <a href="#contact" class="btn btn-volt">Get a real estimate <span class="arrow">→</span></a>
-        </div>
-      </div>
-    </section>
+        </header>
 
-    <!-- ===================================== INDUSTRIES ===================================== -->
-    <section id="industries">
-      <p class="eyebrow reveal">Industries</p>
-      <h2 class="reveal">Sector knowledge, <em>built in.</em></h2>
-      <p class="section-intro reveal">Every industry has its own data, rules and language. We design around them from day one.</p>
-      <div class="ind-grid">
-        <div class="ind reveal"><span>⚖️</span><h3>Legal</h3><p>Case research, contract review and legal Q&amp;A grounded in Indian law.</p></div>
-        <div class="ind reveal"><span>🎓</span><h3>Education</h3><p>AI tutors, automated grading and learning analytics.</p></div>
-        <div class="ind reveal"><span>🛒</span><h3>Retail and e-commerce</h3><p>Recommendations, demand forecasting and support assistants.</p></div>
-        <div class="ind reveal"><span>🏥</span><h3>Healthcare</h3><p>Medical document processing and patient enquiry assistants.</p></div>
-        <div class="ind reveal"><span>💳</span><h3>Finance</h3><p>Risk scoring, fraud signals and automated reporting.</p></div>
-        <div class="ind reveal"><span>🏛️</span><h3>Public sector</h3><p>Citizen service assistants and multilingual document search.</p></div>
-        <div class="ind reveal"><span>🏭</span><h3>Manufacturing</h3><p>Visual quality inspection and predictive maintenance.</p></div>
-        <div class="ind reveal"><span>⚡</span><h3>Energy</h3><p>Load forecasting and monitoring for solar and power assets.</p></div>
-      </div>
-    </section>
+        <div class="trace-app reveal">
+          <aside class="trace-side">
+            <p class="mini-label">Run a task</p>
+            <div class="scenarios" id="scenarios" role="radiogroup" aria-label="Choose a task">
+              <button role="radio" aria-checked="true" data-run="0"><b>Lead follow-up</b><span>Agent · email · CRM</span></button>
+              <button role="radio" aria-checked="false" data-run="1"><b>Ask your documents</b><span>RAG · citations</span></button>
+              <button role="radio" aria-checked="false" data-run="2"><b>Legal research</b><span>Indian statutes · case law</span></button>
+              <button role="radio" aria-checked="false" data-run="3"><b>Weekly sales report</b><span>SQL · forecast · summary</span></button>
+            </div>
+            <div class="nari-card">
+              <svg class="nari" viewBox="0 0 120 130" role="img" aria-label="Nari, the ONARIMA AI mascot">
+                <defs><linearGradient id="nariBody" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9d8cff"/><stop offset="0.6" stop-color="#6a7dff"/><stop offset="1" stop-color="#3fe0d0"/></linearGradient></defs>
+                <ellipse class="nari-shadow" cx="60" cy="124" rx="30" ry="4"/>
+                <g class="nari-float">
+                  <line x1="60" y1="22" x2="60" y2="9" stroke="#c9ccff" stroke-width="3" stroke-linecap="round"/>
+                  <circle class="nari-antenna" cx="60" cy="8" r="5.5" fill="#c8f542"/>
+                  <rect x="3" y="52" width="10" height="22" rx="5" fill="#7a6cf0"/>
+                  <rect x="107" y="52" width="10" height="22" rx="5" fill="#35c3b6"/>
+                  <rect x="10" y="20" width="100" height="84" rx="36" fill="url(#nariBody)"/>
+                  <ellipse cx="38" cy="34" rx="16" ry="7" fill="#fff" opacity="0.28"/>
+                  <rect x="22" y="40" width="76" height="44" rx="22" fill="#0b0b14"/>
+                  <g class="nari-eyes"><rect x="41" y="51" width="11" height="19" rx="5.5" fill="#c8f542"/><rect x="68" y="51" width="11" height="19" rx="5.5" fill="#c8f542"/></g>
+                  <path d="M53 76 Q60 80 67 76" stroke="#c8f542" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                </g>
+              </svg>
+              <p class="nari-say" id="nariSay" aria-live="polite">Hi, I'm Nari. Pick a task and I'll show you my working.</p>
+            </div>
+          </aside>
 
-    <!-- ===================================== WORK ===================================== -->
-    <!-- As each project is finished, change "In progress" to "Live" and add GitHub / Hugging Face links. -->
-    <section id="work">
-      <p class="eyebrow reveal">Products and proof of work</p>
-      <h2 class="reveal">We build in public. <em>Judge the work, not the pitch.</em></h2>
-      <div class="work-grid">
-        <article class="case featured tilt reveal">
-          <svg class="art" viewBox="0 0 300 160" aria-hidden="true">
-            <rect x="90" y="10" width="120" height="146" rx="10" class="a-paper"/>
-            <rect x="106" y="28" width="60" height="6" rx="3" fill="#c8f542"/>
-            <rect x="106" y="46" width="88" height="4" rx="2" class="a-line"/>
-            <rect x="106" y="58" width="80" height="4" rx="2" class="a-line"/>
-            <rect class="hl a-iris" x="106" y="70" width="88" height="4" rx="2"/>
-            <rect x="106" y="82" width="70" height="4" rx="2" class="a-line"/>
-            <rect x="106" y="94" width="86" height="4" rx="2" class="a-line"/>
-            <rect class="hl hl2 a-iris" x="106" y="106" width="60" height="4" rx="2"/>
-            <rect x="106" y="118" width="78" height="4" rx="2" class="a-line"/>
-            <rect class="scan" x="94" y="14" width="112" height="16" fill="url(#scanGrad)"/>
-            <defs><linearGradient id="scanGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3fe0d0" stop-opacity="0"/><stop offset="1" stop-color="#3fe0d0" stop-opacity="0.5"/></linearGradient></defs>
-            <g class="cite"><rect x="192" y="96" width="102" height="26" rx="13" fill="#c8f542"/><text x="243" y="113" text-anchor="middle" font-size="11" fill="#0a0a0f" font-family="Geist, sans-serif" font-weight="600">Section 420 IPC</text></g>
-          </svg>
-          <span class="tag tag-accent">Flagship product</span>
-          <h3>Legal AI assistant for India</h3>
-          <p>Plain-language answers to legal questions, grounded in Indian statutes and case law, with every source cited. African editions to follow.</p>
-          <p class="tools">RAG · Fine-tuning · Agents</p>
-        </article>
-        <article class="case tilt reveal">
-          <svg class="art" viewBox="0 0 300 140" aria-hidden="true">
-            <rect class="b b1 a-bubble" x="20" y="18" width="150" height="28" rx="14"/>
-            <rect class="b b2 a-iris" x="120" y="56" width="160" height="28" rx="14"/>
-            <rect class="b b3 a-bubble" x="20" y="94" width="120" height="28" rx="14"/>
-            <g class="b b3"><circle cx="154" cy="108" r="4" fill="#c8f542"/><text x="164" y="112" font-size="11" class="a-text" font-family="Geist, sans-serif">source: policy.pdf</text></g>
-          </svg>
-          <span class="tag">In progress</span>
-          <h3>Ask-your-documents assistant</h3>
-          <p>Answers questions from a company's own PDFs and policies, citing the exact page.</p>
-          <p class="tools">LangChain · Vector search</p>
-        </article>
-        <article class="case tilt reveal">
-          <svg class="art" viewBox="0 0 300 140" aria-hidden="true">
-            <path id="flowPath" d="M40 70 C 90 20, 120 120, 150 70 S 220 20, 260 70" fill="none" class="a-stroke" stroke-width="3" stroke-dasharray="6 6"/>
-            <circle cx="40" cy="70" r="16" class="a-node"/><text x="40" y="74" text-anchor="middle" font-size="12">✉️</text>
-            <circle cx="150" cy="70" r="16" class="a-node"/><text x="150" y="74" text-anchor="middle" font-size="12">🤖</text>
-            <circle cx="260" cy="70" r="16" class="a-node"/><text x="260" y="74" text-anchor="middle" font-size="12">📋</text>
-            <circle r="5" fill="#c8f542"><animateMotion dur="3s" repeatCount="indefinite"><mpath href="#flowPath"/></animateMotion></circle>
-          </svg>
-          <span class="tag">In progress</span>
-          <h3>Lead follow-up on autopilot</h3>
-          <p>Every new enquiry read, answered with an AI draft and logged within two minutes.</p>
-          <p class="tools">n8n · LLM · Google Sheets</p>
-        </article>
-        <article class="case tilt reveal">
-          <svg class="art" viewBox="0 0 300 140" aria-hidden="true">
-            <line x1="20" y1="124" x2="280" y2="124" class="a-stroke"/>
-            <rect class="bar a-line" x="40" y="70" width="26" height="54" rx="5"/>
-            <rect class="bar a-line" x="82" y="48" width="26" height="76" rx="5"/>
-            <rect class="bar a-line" x="124" y="84" width="26" height="40" rx="5"/>
-            <rect class="bar a-iris" x="166" y="30" width="26" height="94" rx="5"/>
-            <rect class="bar a-line" x="208" y="58" width="26" height="66" rx="5"/>
-            <rect class="bar" x="250" y="16" width="26" height="108" rx="5" fill="#c8f542"/>
-          </svg>
-          <span class="tag">In progress</span>
-          <h3>Sales intelligence dashboard</h3>
-          <p>Messy sales exports turned into a live dashboard that shows what sells, where and when.</p>
-          <p class="tools">Python · Pandas · Power BI</p>
-        </article>
-        <article class="case tilt reveal">
-          <svg class="art" viewBox="0 0 300 140" aria-hidden="true">
-            <path d="M20 30 H280 M20 70 H280 M20 110 H280" class="a-stroke" opacity="0.5"/>
-            <path class="curve" d="M20 20 C 60 90, 100 105, 150 112 S 240 118, 280 119" fill="none" stroke="url(#curveGrad)" stroke-width="4" stroke-linecap="round"/>
-            <defs><linearGradient id="curveGrad"><stop offset="0" stop-color="#8b7cff"/><stop offset="1" stop-color="#3fe0d0"/></linearGradient></defs>
-            <text x="280" y="22" text-anchor="end" font-size="11" class="a-text" font-family="Geist, sans-serif">loss ↓</text>
-          </svg>
-          <span class="tag">In progress</span>
-          <h3>Domain-tuned open model</h3>
-          <p>A compact open model fine-tuned for one task and published openly on Hugging Face.</p>
-          <p class="tools">Hugging Face · Python</p>
-        </article>
-      </div>
-    </section>
-  </main>
-
-  <section class="kinetic" aria-hidden="true">
-    <div class="k-row" data-speed="-0.4">Automate · Analyse · Predict · Automate · Analyse · Predict ·</div>
-    <div class="k-row outline" data-speed="0.4">Agents · Assistants · Insights · Agents · Assistants · Insights ·</div>
-  </section>
-
-  <main>
-    <!-- ===================================== PROCESS ===================================== -->
-    <section id="process">
-      <p class="eyebrow reveal">Process</p>
-      <h2 class="reveal">From first call to production <em>in four steps.</em></h2>
-      <div class="path-box">
-        <svg class="path-line" viewBox="0 0 1000 120" preserveAspectRatio="none" aria-hidden="true">
-          <path id="drawPath" d="M0 60 C 120 0, 200 120, 333 60 S 550 0, 666 60 S 880 120, 1000 60" fill="none" stroke="url(#pathGrad)" stroke-width="3"/>
-          <defs><linearGradient id="pathGrad"><stop offset="0" stop-color="#8b7cff"/><stop offset="0.5" stop-color="#3fe0d0"/><stop offset="1" stop-color="#c8f542"/></linearGradient></defs>
-        </svg>
-        <div class="timeline">
-          <div class="step reveal"><span class="num">01</span><h3>Discover</h3><p>A free 30-minute call to understand your goals, data and constraints.</p></div>
-          <div class="step reveal"><span class="num">02</span><h3>Design</h3><p>A written proposal with scope, architecture, timeline and a fixed price.</p></div>
-          <div class="step reveal"><span class="num">03</span><h3>Build</h3><p>Weekly demos on your real data, so there are never surprises.</p></div>
-          <div class="step reveal"><span class="num">04</span><h3>Deploy and support</h3><p>Production launch, documentation, team training and ongoing care.</p></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===================================== ENGAGEMENT MODELS ===================================== -->
-    <section id="engage">
-      <p class="eyebrow reveal">Engagement models</p>
-      <h2 class="reveal">Start small. <em>Scale what works.</em></h2>
-      <div class="engage-grid">
-        <div class="eng tilt reveal"><span class="eng-tag">1 to 2 weeks</span><h3>Discovery sprint</h3><p>Assessment, opportunity map and a clear plan. The ideal first step.</p></div>
-        <div class="eng tilt reveal"><span class="eng-tag">2 to 4 weeks</span><h3>Proof of concept</h3><p>A working prototype on your data that proves value before a full build.</p></div>
-        <div class="eng eng-hi tilt reveal"><span class="eng-tag">Most popular</span><h3>Fixed-scope project</h3><p>Design, build, deploy and hand over a production system at a fixed price.</p></div>
-        <div class="eng tilt reveal"><span class="eng-tag">Monthly</span><h3>AI partner retainer</h3><p>Continuous improvements, monitoring and new automations every month.</p></div>
-      </div>
-      <p class="note reveal">Pricing is shared after a free discovery call, tailored to your scope.</p>
-    </section>
-
-    <!-- ===================================== ABOUT ===================================== -->
-    <section id="about" class="about">
-      <div>
-        <p class="eyebrow reveal">About</p>
-        <h2 class="reveal">Independent, focused, <em>and building in the open.</em></h2>
-        <!-- TODO: rewrite in your own words and add your name -->
-        <p class="reveal">ONARIMA AI is an independent AI engineering studio founded by [Your Name], working with clients across India, Africa and beyond. We believe practical AI should be within reach of every organisation, not only the largest.</p>
-        <p class="reveal">We keep teams small and accountable, publish our work openly, and explain every decision in plain language. Our flagship product is a legal AI assistant built for India's legal system.</p>
-        <div class="values reveal">
-          <div><b>Transparent</b><span>Open code, honest timelines, no black boxes.</span></div>
-          <div><b>Outcome-driven</b><span>We measure success in hours saved and decisions improved.</span></div>
-          <div><b>Yours to keep</b><span>You own the code, the data and the models.</span></div>
-        </div>
-      </div>
-      <div class="about-card reveal">
-        <svg class="nari nari-big" viewBox="0 0 120 130" aria-hidden="true">
-          <ellipse class="nari-shadow" cx="60" cy="124" rx="30" ry="4"/>
-          <g class="nari-float">
-            <line x1="60" y1="22" x2="60" y2="9" stroke="#c9ccff" stroke-width="3" stroke-linecap="round"/>
-            <circle class="nari-antenna" cx="60" cy="8" r="5.5" fill="#c8f542"/>
-            <rect x="3" y="52" width="10" height="22" rx="5" fill="#7a6cf0"/>
-            <rect x="107" y="52" width="10" height="22" rx="5" fill="#35c3b6"/>
-            <rect x="10" y="20" width="100" height="84" rx="36" fill="url(#nariBody)"/>
-            <rect x="22" y="40" width="76" height="44" rx="22" fill="#0b0b14"/>
-            <path d="M40 64 Q46 54 52 64" stroke="#c8f542" stroke-width="4" fill="none" stroke-linecap="round"/>
-            <path d="M68 64 Q74 54 80 64" stroke="#c8f542" stroke-width="4" fill="none" stroke-linecap="round"/>
-            <path d="M52 73 Q60 80 68 73" stroke="#c8f542" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-          </g>
-        </svg>
-        <b>Meet Nari</b>
-        <p>Our studio mascot and the face of every agent we build. Curious, tireless and always learning.</p>
-      </div>
-    </section>
-
-    <!-- ===================================== TESTIMONIALS ===================================== -->
-    <section id="testimonials">
-      <p class="eyebrow reveal">Client stories</p>
-      <h2 class="reveal">Your story <em>could be next.</em></h2>
-      <div class="quotes">
-        <!-- TODO: replace each placeholder with a real client quote -->
-        <figure class="quote reveal"><blockquote>"Placeholder: a short quote from your first client about the result you delivered."</blockquote><figcaption><span class="avatar">A</span><div><b>Client name</b><span>Role, Company</span></div></figcaption></figure>
-        <figure class="quote reveal"><blockquote>"Placeholder: what changed for their business, ideally with a number such as hours saved."</blockquote><figcaption><span class="avatar">B</span><div><b>Client name</b><span>Role, Company</span></div></figcaption></figure>
-        <figure class="quote reveal"><blockquote>"Placeholder: what working with you was like: communication, speed and quality."</blockquote><figcaption><span class="avatar">C</span><div><b>Client name</b><span>Role, Company</span></div></figcaption></figure>
-      </div>
-    </section>
-
-    <!-- ===================================== FAQ ===================================== -->
-    <section id="faq" class="faq">
-      <div>
-        <p class="eyebrow reveal">FAQ</p>
-        <h2 class="reveal">Good questions, <em>straight answers.</em></h2>
-        <p class="section-intro reveal">Still curious? <a href="#contact">Ask us anything.</a></p>
-      </div>
-      <div class="faq-list">
-        <details class="reveal"><summary>Do I need a lot of data to start with AI?</summary><p>Usually not. Many assistants and automations work with the documents and tools you already have. For custom models, we help you collect and prepare the right data.</p></details>
-        <details class="reveal"><summary>How long does a project take?</summary><p>A discovery sprint takes one to two weeks, a proof of concept two to four weeks, and a production system typically four to twelve weeks depending on scope.</p></details>
-        <details class="reveal"><summary>How do you keep our data secure?</summary><p>We sign NDAs, work inside your accounts wherever possible, and can deploy models on your own servers so sensitive data never leaves your control.</p></details>
-        <details class="reveal"><summary>Which AI models do you work with?</summary><p>We are model-agnostic: Claude, GPT, Gemini, Llama, Mistral and other open models. We choose based on accuracy, cost and privacy needs.</p></details>
-        <details class="reveal"><summary>Do you work with clients outside India?</summary><p>Yes. We work remotely with organisations in India, Africa and worldwide.</p></details>
-        <details class="reveal"><summary>What happens after launch?</summary><p>You receive documentation, a handover session and a support period. Ongoing improvements are available on a monthly retainer.</p></details>
-      </div>
-    </section>
-
-    <!-- ===================================== CONTACT ===================================== -->
-    <section id="contact">
-      <div class="center-head">
-        <p class="eyebrow reveal">Contact</p>
-        <h2 class="reveal">Let's build something <em>intelligent.</em></h2>
-        <p class="section-intro reveal">Tell us what you want to automate, predict or understand. We reply within one business day.</p>
-      </div>
-      <div class="contact-grid">
-        <!-- Opens the visitor's email app with the message filled in (script.js). TODO later: connect Formspree. -->
-        <form class="form reveal" id="contactForm">
-          <div class="row">
-            <label>Name<input name="name" required placeholder="Your name"></label>
-            <label>Work email<input name="email" type="email" required placeholder="you@company.com"></label>
+          <div class="trace-main">
+            <div class="trace-bar">
+              <span class="run-id" id="runId">run_8f2c41</span>
+              <span class="run-status" id="runStatus"><i></i>ready</span>
+              <span class="run-total" id="runTotal">0.00 s</span>
+            </div>
+            <p class="trace-input"><span>Input</span><q id="runInput"></q></p>
+            <div class="trace-table" role="table" aria-label="Agent run steps">
+              <div class="tr th" role="row"><span role="columnheader">Step</span><span role="columnheader">Timeline</span><span role="columnheader">Time</span><span role="columnheader">Tokens</span></div>
+              <div id="traceRows" role="rowgroup"></div>
+            </div>
           </div>
-          <label>What do you need help with?
-            <select name="service">
-              <option>AI Strategy and Advisory</option><option>Generative AI and LLMs</option><option>AI Agents and Automation</option>
-              <option>Conversational AI</option><option>Machine Learning</option><option>Data Engineering and BI</option>
-              <option>MLOps and Deployment</option><option>Not sure yet</option>
-            </select>
-          </label>
-          <label>Project details<textarea name="message" rows="5" required placeholder="A few lines about your goal, your data and your timeline."></textarea></label>
-          <button class="btn btn-volt" type="submit">Send message <span class="arrow">→</span></button>
-        </form>
-        <div class="contact-side reveal">
-          <ul class="info">
-            <!-- TODO: replace with your real business details -->
-            <li><span>Email</span><a href="mailto:YOUR-EMAIL@example.com">YOUR-EMAIL@example.com</a></li>
-            <li><span>Phone / WhatsApp</span>+00 000 000 0000</li>
-            <li><span>Studio</span>Dakar, Senegal · Serving India and worldwide</li>
-            <li><span>Hours</span>Monday to Saturday, 9:00 to 18:00</li>
+
+          <aside class="trace-out">
+            <p class="mini-label">Output</p>
+            <p class="out-text" id="runOutput">Waiting for a run.</p>
+            <dl class="metrics">
+              <div><dt>Latency</dt><dd id="mLatency">0.0 s</dd></div>
+              <div><dt>Tokens</dt><dd id="mTokens">0</dd></div>
+              <div><dt>Cost</dt><dd id="mCost">₹0.00</dd></div>
+              <div><dt>Eval score</dt><dd id="mScore">–</dd></div>
+            </dl>
+            <p class="out-note">Illustrative run. Real projects ship with this tracing switched on.</p>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== 03 WORK ============================== -->
+    <!-- As each project ships, change "In progress" to "Live" and add GitHub / Hugging Face links. -->
+    <section class="sec" id="work">
+      <div class="wrap">
+        <header class="sec-head">
+          <p class="label reveal"><span>03</span>Work</p>
+          <div>
+            <h2 class="reveal">We build in public. <span class="dim">Judge the work, not the pitch.</span></h2>
+          </div>
+        </header>
+
+        <div class="work-grid">
+          <article class="case case-feature reveal">
+            <div class="case-art">
+              <svg viewBox="0 0 400 220" aria-hidden="true">
+                <rect x="120" y="16" width="160" height="196" rx="10" class="s-paper"/>
+                <rect x="140" y="38" width="76" height="7" rx="3.5" class="s-volt"/>
+                <rect x="140" y="60" width="118" height="5" rx="2.5" class="s-line"/>
+                <rect x="140" y="74" width="106" height="5" rx="2.5" class="s-line"/>
+                <rect class="hl s-iris" x="140" y="88" width="118" height="5" rx="2.5"/>
+                <rect x="140" y="102" width="94" height="5" rx="2.5" class="s-line"/>
+                <rect x="140" y="116" width="114" height="5" rx="2.5" class="s-line"/>
+                <rect class="hl hl2 s-iris" x="140" y="130" width="80" height="5" rx="2.5"/>
+                <rect x="140" y="144" width="104" height="5" rx="2.5" class="s-line"/>
+                <rect x="140" y="158" width="96" height="5" rx="2.5" class="s-line"/>
+                <rect class="scan" x="124" y="20" width="152" height="18"/>
+                <g class="cite"><rect x="248" y="122" width="144" height="28" rx="14" class="s-volt"/><text x="320" y="140" text-anchor="middle" class="s-cite-text">BNS § 318 · cited</text></g>
+                <g class="cite cite2"><rect x="8" y="70" width="140" height="28" rx="14" class="s-chip"/><text x="78" y="88" text-anchor="middle" class="s-chip-text">SC judgment, 2023</text></g>
+              </svg>
+            </div>
+            <div class="case-body">
+              <p class="case-tag tag-volt">Flagship product · In progress</p>
+              <h3>Legal AI assistant for India</h3>
+              <p>Plain-language answers to legal questions, grounded in Indian statutes and case law, with every source cited. African editions to follow.</p>
+              <p class="case-stack">RAG · Fine-tuning · Agents · Evaluation</p>
+            </div>
+          </article>
+
+          <article class="case reveal">
+            <div class="case-art">
+              <svg viewBox="0 0 300 140" aria-hidden="true">
+                <rect class="b b1 s-bubble" x="20" y="18" width="150" height="28" rx="14"/>
+                <rect class="b b2 s-iris" x="120" y="56" width="160" height="28" rx="14"/>
+                <rect class="b b3 s-bubble" x="20" y="94" width="120" height="28" rx="14"/>
+                <g class="b b3"><circle cx="154" cy="108" r="4" class="s-volt"/><text x="164" y="112" class="s-small">policy.pdf · p.12</text></g>
+              </svg>
+            </div>
+            <div class="case-body">
+              <p class="case-tag">In progress</p>
+              <h3>Ask-your-documents assistant</h3>
+              <p>Answers questions from a company's own PDFs and policies, citing the exact page.</p>
+              <p class="case-stack">LangChain · Vector search</p>
+            </div>
+          </article>
+
+          <article class="case reveal">
+            <div class="case-art">
+              <svg viewBox="0 0 300 140" aria-hidden="true">
+                <path id="flowPath" d="M40 70 C 90 20, 120 120, 150 70 S 220 20, 260 70" fill="none" class="s-stroke dash"/>
+                <g class="node"><rect x="14" y="56" width="52" height="28" rx="6" class="s-node"/><text x="40" y="74" text-anchor="middle" class="s-mono">MAIL</text></g>
+                <g class="node"><rect x="124" y="56" width="52" height="28" rx="6" class="s-node s-node-hi"/><text x="150" y="74" text-anchor="middle" class="s-mono">LLM</text></g>
+                <g class="node"><rect x="234" y="56" width="52" height="28" rx="6" class="s-node"/><text x="260" y="74" text-anchor="middle" class="s-mono">CRM</text></g>
+                <circle r="5" class="s-volt mover"><animateMotion dur="3s" repeatCount="indefinite"><mpath href="#flowPath"/></animateMotion></circle>
+              </svg>
+            </div>
+            <div class="case-body">
+              <p class="case-tag">In progress</p>
+              <h3>Lead follow-up on autopilot</h3>
+              <p>Every new enquiry read, answered with an AI draft and logged within two minutes.</p>
+              <p class="case-stack">n8n · LLM · Google Sheets</p>
+            </div>
+          </article>
+
+          <article class="case reveal">
+            <div class="case-art">
+              <svg viewBox="0 0 300 140" aria-hidden="true">
+                <line x1="20" y1="124" x2="280" y2="124" class="s-stroke"/>
+                <rect class="bar s-line" x="40" y="70" width="26" height="54" rx="4"/>
+                <rect class="bar s-line" x="82" y="48" width="26" height="76" rx="4"/>
+                <rect class="bar s-line" x="124" y="84" width="26" height="40" rx="4"/>
+                <rect class="bar s-iris" x="166" y="30" width="26" height="94" rx="4"/>
+                <rect class="bar s-line" x="208" y="58" width="26" height="66" rx="4"/>
+                <rect class="bar s-volt" x="250" y="16" width="26" height="108" rx="4"/>
+              </svg>
+            </div>
+            <div class="case-body">
+              <p class="case-tag">In progress</p>
+              <h3>Sales intelligence dashboard</h3>
+              <p>Messy sales exports turned into a live dashboard that shows what sells, where and when.</p>
+              <p class="case-stack">Python · Pandas · Power BI</p>
+            </div>
+          </article>
+
+          <article class="case reveal">
+            <div class="case-art">
+              <svg viewBox="0 0 300 140" aria-hidden="true">
+                <path d="M20 30 H280 M20 70 H280 M20 110 H280" class="s-stroke faint"/>
+                <path class="curve" d="M20 20 C 60 90, 100 105, 150 112 S 240 118, 280 119" fill="none" stroke="url(#curveGrad)" stroke-width="3.5" stroke-linecap="round"/>
+                <defs><linearGradient id="curveGrad"><stop offset="0" stop-color="#8b7cff"/><stop offset="1" stop-color="#3fe0d0"/></linearGradient></defs>
+                <text x="280" y="22" text-anchor="end" class="s-small">eval loss ↓</text>
+              </svg>
+            </div>
+            <div class="case-body">
+              <p class="case-tag">In progress</p>
+              <h3>Domain-tuned open model</h3>
+              <p>A compact open model fine-tuned for one task and published openly on Hugging Face.</p>
+              <p class="case-stack">Hugging Face · PyTorch · LoRA</p>
+            </div>
+          </article>
+        </div>
+
+        <!-- Sectors we design for -->
+        <div class="sectors reveal" aria-label="Sectors">
+          <p class="mini-label">Sectors we design for</p>
+          <ul>
+            <li><i>LGL</i><b>Legal</b><span>Case research, contract review, legal Q&amp;A on Indian law</span></li>
+            <li><i>EDU</i><b>Education</b><span>AI tutors, grading support, learning analytics</span></li>
+            <li><i>RTL</i><b>Retail</b><span>Recommendations, demand forecasts, support</span></li>
+            <li><i>HLT</i><b>Healthcare</b><span>Medical document processing, patient enquiries</span></li>
+            <li><i>FIN</i><b>Finance</b><span>Risk scoring, fraud signals, automated reporting</span></li>
+            <li><i>GOV</i><b>Public sector</b><span>Citizen assistants, multilingual document search</span></li>
+            <li><i>MFG</i><b>Manufacturing</b><span>Visual inspection, predictive maintenance</span></li>
+            <li><i>NRG</i><b>Energy</b><span>Load forecasting, solar asset monitoring</span></li>
           </ul>
-          <!-- Google Map. TODO: change "Dakar,Senegal" to your location if needed -->
-          <div class="map"><iframe title="Studio location on Google Maps" src="https://maps.google.com/maps?q=Dakar,Senegal&amp;z=12&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== 04 ENGAGE (process + models) ============================== -->
+    <section class="sec sec-alt" id="engage">
+      <div class="wrap">
+        <header class="sec-head">
+          <p class="label reveal"><span>04</span>Engage</p>
+          <div>
+            <h2 class="reveal">Start small. Scale what works. <span class="dim">Four phases, each one a way to work with us.</span></h2>
+          </div>
+        </header>
+
+        <div class="phases" id="phases">
+          <svg class="phase-line" viewBox="0 0 1000 20" preserveAspectRatio="none" aria-hidden="true"><line x1="0" y1="10" x2="1000" y2="10" class="track"/><line id="phaseProgress" x1="0" y1="10" x2="1000" y2="10" pathLength="1" class="progress"/></svg>
+          <article class="phase reveal">
+            <span class="phase-dot"></span>
+            <p class="phase-num">Phase 01</p>
+            <h3>Discover</h3>
+            <p>A free 30-minute call, then a short study of your goals, data and constraints.</p>
+            <dl><div><dt>Engagement</dt><dd>Discovery sprint</dd></div><div><dt>Duration</dt><dd>1 to 2 weeks</dd></div><div><dt>Outcome</dt><dd>Opportunity map and plan</dd></div></dl>
+          </article>
+          <article class="phase reveal">
+            <span class="phase-dot"></span>
+            <p class="phase-num">Phase 02</p>
+            <h3>Prove</h3>
+            <p>A working prototype on your real data, so value is proven before a full build.</p>
+            <dl><div><dt>Engagement</dt><dd>Proof of concept</dd></div><div><dt>Duration</dt><dd>2 to 4 weeks</dd></div><div><dt>Outcome</dt><dd>Prototype and evaluation</dd></div></dl>
+          </article>
+          <article class="phase phase-hi reveal">
+            <span class="phase-dot"></span>
+            <p class="phase-num">Phase 03 · Most chosen</p>
+            <h3>Build</h3>
+            <p>Design, build and deploy a production system at a fixed price, with weekly demos.</p>
+            <dl><div><dt>Engagement</dt><dd>Fixed-scope project</dd></div><div><dt>Duration</dt><dd>4 to 12 weeks</dd></div><div><dt>Outcome</dt><dd>System in production</dd></div></dl>
+          </article>
+          <article class="phase reveal">
+            <span class="phase-dot"></span>
+            <p class="phase-num">Phase 04</p>
+            <h3>Run and improve</h3>
+            <p>Monitoring, evaluations and new automations every month as your needs grow.</p>
+            <dl><div><dt>Engagement</dt><dd>AI partner retainer</dd></div><div><dt>Duration</dt><dd>Monthly</dd></div><div><dt>Outcome</dt><dd>Measured, improving AI</dd></div></dl>
+          </article>
+        </div>
+        <p class="note reveal">Pricing is shared after a free discovery call, tailored to your scope.</p>
+      </div>
+    </section>
+
+    <!-- ============================== 05 ABOUT ============================== -->
+    <section class="sec" id="about">
+      <div class="wrap">
+        <header class="sec-head">
+          <p class="label reveal"><span>05</span>About</p>
+          <div>
+            <h2 class="reveal">Independent, focused, and building in the open.</h2>
+          </div>
+        </header>
+        <div class="about">
+          <div class="about-copy reveal">
+            <!-- TODO: rewrite in your own words and add your name -->
+            <p>ONARIMA AI is an independent AI engineering studio founded by [Your Name], working with clients across India, Africa and beyond. We believe practical AI should be within reach of every organisation, not only the largest.</p>
+            <p>We keep teams small and accountable, publish our work openly, and explain every decision in plain language. Our flagship product is a legal AI assistant built for India's legal system.</p>
+            <ul class="principles">
+              <li><i>01</i><b>Transparent</b><span>Open code, honest timelines, traced systems. No black boxes.</span></li>
+              <li><i>02</i><b>Outcome-driven</b><span>Success is measured in hours saved and decisions improved.</span></li>
+              <li><i>03</i><b>Yours to keep</b><span>You own the code, the data and the models.</span></li>
+            </ul>
+          </div>
+          <div class="spec reveal">
+            <svg class="nari nari-big" viewBox="0 0 120 130" aria-hidden="true">
+              <ellipse class="nari-shadow" cx="60" cy="124" rx="30" ry="4"/>
+              <g class="nari-float">
+                <line x1="60" y1="22" x2="60" y2="9" stroke="#c9ccff" stroke-width="3" stroke-linecap="round"/>
+                <circle class="nari-antenna" cx="60" cy="8" r="5.5" fill="#c8f542"/>
+                <rect x="3" y="52" width="10" height="22" rx="5" fill="#7a6cf0"/>
+                <rect x="107" y="52" width="10" height="22" rx="5" fill="#35c3b6"/>
+                <rect x="10" y="20" width="100" height="84" rx="36" fill="url(#nariBody)"/>
+                <rect x="22" y="40" width="76" height="44" rx="22" fill="#0b0b14"/>
+                <path d="M40 64 Q46 54 52 64" stroke="#c8f542" stroke-width="4" fill="none" stroke-linecap="round"/>
+                <path d="M68 64 Q74 54 80 64" stroke="#c8f542" stroke-width="4" fill="none" stroke-linecap="round"/>
+                <path d="M52 73 Q60 80 68 73" stroke="#c8f542" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+              </g>
+            </svg>
+            <dl class="spec-list">
+              <div><dt>Name</dt><dd>Nari</dd></div>
+              <div><dt>Role</dt><dd>Studio agent and mascot</dd></div>
+              <div><dt>Traits</dt><dd>Curious, tireless, always learning</dd></div>
+              <div><dt>Special skill</dt><dd>Shows its working, every time</dd></div>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== 06 FAQ ============================== -->
+    <section class="sec sec-alt" id="faq">
+      <div class="wrap">
+        <header class="sec-head">
+          <p class="label reveal"><span>06</span>FAQ</p>
+          <div>
+            <h2 class="reveal">Good questions, straight answers.</h2>
+          </div>
+        </header>
+        <div class="faq-list">
+          <details class="reveal"><summary>Do I need a lot of data to start with AI?</summary><p>Usually not. Many assistants and automations work with the documents and tools you already have. For custom models, we help you collect and prepare the right data.</p></details>
+          <details class="reveal"><summary>How long does a project take?</summary><p>A discovery sprint takes one to two weeks, a proof of concept two to four weeks, and a production system typically four to twelve weeks depending on scope.</p></details>
+          <details class="reveal"><summary>How do you keep our data secure?</summary><p>We sign NDAs, work inside your accounts wherever possible, and can deploy models on your own servers so sensitive data never leaves your control.</p></details>
+          <details class="reveal"><summary>Which AI models do you work with?</summary><p>We are model-agnostic: Claude, GPT, Gemini, Llama, Mistral and other open models. We choose based on accuracy, cost and privacy needs, and we measure the choice with evaluations.</p></details>
+          <details class="reveal"><summary>Do you work with clients outside India?</summary><p>Yes. We work remotely with organisations in India, Africa and worldwide.</p></details>
+          <details class="reveal"><summary>What happens after launch?</summary><p>You receive documentation, a handover session and a support period. Ongoing monitoring and improvements are available on a monthly retainer.</p></details>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== 07 CONTACT ============================== -->
+    <section class="sec" id="contact">
+      <div class="wrap">
+        <header class="sec-head">
+          <p class="label reveal"><span>07</span>Contact</p>
+          <div>
+            <h2 class="reveal">Let's build something intelligent. <span class="dim">Tell us what you want to automate, predict or understand.</span></h2>
+          </div>
+        </header>
+        <div class="contact">
+          <!-- Opens the visitor's email app with the message filled in (script.js). TODO later: connect Formspree. -->
+          <form class="form reveal" id="contactForm">
+            <div class="row">
+              <label>Name<input name="name" required autocomplete="name" placeholder="Your name"></label>
+              <label>Work email<input name="email" type="email" required autocomplete="email" placeholder="you@company.com"></label>
+            </div>
+            <label>What do you need help with?
+              <select name="service">
+                <option>AI strategy and advisory</option><option>LLM and RAG systems</option><option>Agents and automation</option>
+                <option>Conversational AI</option><option>Machine learning</option><option>Data engineering and BI</option>
+                <option>MLOps and deployment</option><option>Not sure yet</option>
+              </select>
+            </label>
+            <label>Project details<textarea name="message" rows="5" required placeholder="A few lines about your goal, your data and your timeline."></textarea></label>
+            <button class="btn btn-volt" type="submit">Send message <span class="arr" aria-hidden="true">→</span></button>
+            <p class="small">We reply within one business day.</p>
+          </form>
+          <div class="contact-side reveal">
+            <dl class="info">
+              <!-- TODO: replace with your real business details -->
+              <div><dt>Email</dt><dd><a href="mailto:YOUR-EMAIL@example.com">YOUR-EMAIL@example.com</a></dd></div>
+              <div><dt>Phone / WhatsApp</dt><dd>+00 000 000 0000</dd></div>
+              <div><dt>Studio</dt><dd>Dakar, Senegal · Serving India and worldwide</dd></div>
+              <div><dt>Hours</dt><dd>Monday to Saturday, 9:00 to 18:00</dd></div>
+            </dl>
+            <!-- Google Map. TODO: change "Dakar,Senegal" to your location if needed -->
+            <div class="map"><iframe title="Studio location on Google Maps" src="https://maps.google.com/maps?q=Dakar,Senegal&amp;z=12&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+          </div>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- ===================================== FOOTER ===================================== -->
-  <footer class="footer">
-    <div class="foot-top">
-      <div class="foot-brand">
-        <a href="#" class="logo"><span class="logo-mark"></span>ONARIMA <b>AI</b></a>
-        <p>An AI engineering studio helping organisations automate work, understand their data and launch AI products.</p>
-        <!-- TODO: connect to a newsletter service later -->
-        <form class="news" onsubmit="event.preventDefault(); this.querySelector('button').textContent='Subscribed';">
-          <input type="email" required placeholder="Monthly AI insights">
-          <button class="btn btn-volt btn-small" type="submit">Subscribe</button>
-        </form>
-      </div>
-      <div class="foot-col"><h4>Capabilities</h4>
-        <a href="#services" data-goto="strategy">AI Strategy</a><a href="#services" data-goto="genai">Generative AI</a><a href="#services" data-goto="agents">AI Agents</a><a href="#services" data-goto="conversational">Conversational AI</a><a href="#services" data-goto="ml">Machine Learning</a><a href="#services" data-goto="data">Data and BI</a><a href="#services" data-goto="mlops">MLOps</a></div>
-      <div class="foot-col"><h4>Company</h4>
-        <a href="#about">About</a><a href="#work">Work</a><a href="#process">Process</a><a href="#engage">Engagement models</a><a href="#contact">Careers (soon)</a></div>
-      <div class="foot-col"><h4>Resources</h4>
-        <a href="#calculator">Savings estimator</a><a href="#faq">FAQ</a><a href="#">Blog (soon)</a><a href="https://github.com/nikgarhwal">GitHub</a>
-        <a href="https://huggingface.co/">Hugging Face</a><!-- TODO: your Hugging Face profile --></div>
-      <div class="foot-col"><h4>Connect</h4>
-        <!-- TODO: add real social links -->
-        <a href="#">LinkedIn</a><a href="#">X (Twitter)</a><a href="#">YouTube</a><a href="#contact">Contact</a></div>
+  <!-- Capability details: opened by the "What you get" buttons -->
+  <dialog class="cap-dialog" id="d-genai" aria-labelledby="dh-genai">
+    <div class="dlg-inner">
+      <button class="dlg-close" aria-label="Close">×</button>
+      <p class="panel-kicker">Language models that know your business</p>
+              <h3 id="dh-genai">LLM and RAG systems</h3>
+              <p class="panel-sum">Applications that read, write, summarise and reason over your own information, with every answer traceable to a source you can check.</p>
+              <ol class="pipe" aria-label="How it flows"><li>Documents</li><li>Chunk and embed</li><li>Vector search</li><li>LLM with citations</li><li>Guardrails</li></ol>
+              <div class="panel-items">
+                <div><b>LLM applications</b><p>Copilots, summarisers and extractors built into your products.</p></div>
+                <div><b>Retrieval-augmented generation</b><p>Answers grounded in your documents, with every source cited.</p></div>
+                <div><b>Domain fine-tuning</b><p>Open models adapted to your field with LoRA, QLoRA, SFT and DPO.</p></div>
+                <div><b>Evaluation and guardrails</b><p>Accuracy benchmarks, safety filters and regression tests before launch.</p></div>
+              </div>
+              <dl class="panel-meta"><div><dt>You receive</dt><dd>Production app or API · Evaluation report · Documentation</dd></div><div><dt>Stack</dt><dd>LangChain · LlamaIndex · Hugging Face · pgvector · Claude · GPT · Llama</dd></div></dl>
+      <a href="#contact" class="btn btn-volt btn-sm dlg-cta">Discuss this with us <span class="arr" aria-hidden="true">→</span></a>
     </div>
-    <div class="foot-bottom">
-      <span>© 2026 ONARIMA AI. All rights reserved.</span>
-      <span><a href="#">Privacy policy</a> · <a href="#">Terms of service</a></span>
+  </dialog>
+  <dialog class="cap-dialog" id="d-agents" aria-labelledby="dh-agents">
+    <div class="dlg-inner">
+      <button class="dlg-close" aria-label="Close">×</button>
+      <p class="panel-kicker">Software that finishes the job</p>
+              <h3 id="dh-agents">Agents and intelligent automation</h3>
+              <p class="panel-sum">Agents that use tools, call APIs and complete multi-step work across your systems, with a human approval step wherever it matters.</p>
+              <ol class="pipe" aria-label="How it flows"><li>Trigger</li><li>Plan</li><li>Use tools</li><li>Human check</li><li>Act and log</li></ol>
+              <div class="panel-items">
+                <div><b>Tool-using agents</b><p>Research, qualify, update records and report on their own.</p></div>
+                <div><b>Multi-agent systems</b><p>Specialised agents that plan, review and hand work to each other.</p></div>
+                <div><b>Workflow automation</b><p>AI steps across email, CRM, spreadsheets and 400+ apps.</p></div>
+                <div><b>Document processing</b><p>Invoices, contracts and forms read, checked and filed.</p></div>
+              </div>
+              <dl class="panel-meta"><div><dt>You receive</dt><dd>Deployed agent or workflow · Tracing and alerts · Runbook</dd></div><div><dt>Stack</dt><dd>LangGraph · CrewAI · AutoGen · n8n · Flowise · OCR</dd></div></dl>
+      <a href="#contact" class="btn btn-volt btn-sm dlg-cta">Discuss this with us <span class="arr" aria-hidden="true">→</span></a>
+    </div>
+  </dialog>
+  <dialog class="cap-dialog" id="d-strategy" aria-labelledby="dh-strategy">
+    <div class="dlg-inner">
+      <button class="dlg-close" aria-label="Close">×</button>
+      <p class="panel-kicker">Know where AI pays off</p>
+              <h3 id="dh-strategy">AI strategy and advisory</h3>
+              <p class="panel-sum">Before you spend on AI, we find where it will earn its keep. We study your workflows and data, rank opportunities by return, and prove the best one with a working prototype.</p>
+              <ol class="pipe" aria-label="How it flows"><li>Interviews</li><li>Process map</li><li>Opportunity scoring</li><li>Prototype</li><li>Roadmap</li></ol>
+              <div class="panel-items">
+                <div><b>Readiness assessment</b><p>A scored review of your processes, data maturity and tooling.</p></div>
+                <div><b>Opportunity mapping and ROI</b><p>Use cases ranked by impact, effort and payback period.</p></div>
+                <div><b>Proof of concept</b><p>A working prototype on your real data in two to four weeks.</p></div>
+                <div><b>Governance and compliance</b><p>Safe-use policy, bias checks and India's DPDP Act 2023 readiness.</p></div>
+              </div>
+              <dl class="panel-meta"><div><dt>You receive</dt><dd>Assessment report · Prioritised roadmap · Prototype · Team workshop</dd></div><div><dt>Stack</dt><dd>Python · Jupyter · LLM APIs · Miro</dd></div></dl>
+      <a href="#contact" class="btn btn-volt btn-sm dlg-cta">Discuss this with us <span class="arr" aria-hidden="true">→</span></a>
+    </div>
+  </dialog>
+  <dialog class="cap-dialog" id="d-conversational" aria-labelledby="dh-conversational">
+    <div class="dlg-inner">
+      <button class="dlg-close" aria-label="Close">×</button>
+      <p class="panel-kicker">Always-on conversations</p>
+              <h3 id="dh-conversational">Conversational AI</h3>
+              <p class="panel-sum">Assistants that answer customers and staff instantly, in their language, on the channels they already use, and hand over to a person when they should.</p>
+              <ol class="pipe" aria-label="How it flows"><li>Channel</li><li>Language detect</li><li>Intent and memory</li><li>Answer or act</li><li>Human handover</li></ol>
+              <div class="panel-items">
+                <div><b>Website assistants</b><p>Answer questions, capture leads and book meetings around the clock.</p></div>
+                <div><b>WhatsApp assistants</b><p>Support, order updates and reminders where customers already chat.</p></div>
+                <div><b>Voice agents</b><p>Natural speech in and out for calls, kiosks and hands-free work.</p></div>
+                <div><b>Internal copilots</b><p>Instant answers on HR, policy and process for your whole team.</p></div>
+              </div>
+              <dl class="panel-meta"><div><dt>You receive</dt><dd>Live assistant · Admin console · Conversation analytics</dd></div><div><dt>Stack</dt><dd>LLM APIs · RAG · WhatsApp Business API · Whisper</dd></div></dl>
+      <a href="#contact" class="btn btn-volt btn-sm dlg-cta">Discuss this with us <span class="arr" aria-hidden="true">→</span></a>
+    </div>
+  </dialog>
+  <dialog class="cap-dialog" id="d-ml" aria-labelledby="dh-ml">
+    <div class="dlg-inner">
+      <button class="dlg-close" aria-label="Close">×</button>
+      <p class="panel-kicker">Predict what happens next</p>
+              <h3 id="dh-ml">Machine learning and data science</h3>
+              <p class="panel-sum">Custom models that learn from your history to predict, classify and detect, explained clearly so your team trusts and uses them.</p>
+              <ol class="pipe" aria-label="How it flows"><li>Historical data</li><li>Features</li><li>Train and validate</li><li>Explain</li><li>Serve</li></ol>
+              <div class="panel-items">
+                <div><b>Predictive analytics</b><p>Churn, risk, conversion and demand scoring.</p></div>
+                <div><b>Time-series forecasting</b><p>Sales, inventory and cash-flow forecasts that understand seasons.</p></div>
+                <div><b>Natural language processing</b><p>Sentiment, classification and entity extraction at scale.</p></div>
+                <div><b>Computer vision</b><p>Detection, classification and automated visual inspection.</p></div>
+              </div>
+              <dl class="panel-meta"><div><dt>You receive</dt><dd>Trained model · Performance report · Notebook · API</dd></div><div><dt>Stack</dt><dd>scikit-learn · PyTorch · XGBoost · OpenCV</dd></div></dl>
+      <a href="#contact" class="btn btn-volt btn-sm dlg-cta">Discuss this with us <span class="arr" aria-hidden="true">→</span></a>
+    </div>
+  </dialog>
+  <dialog class="cap-dialog" id="d-data" aria-labelledby="dh-data">
+    <div class="dlg-inner">
+      <button class="dlg-close" aria-label="Close">×</button>
+      <p class="panel-kicker">The foundation under every AI project</p>
+              <h3 id="dh-data">Data engineering, analytics and BI</h3>
+              <p class="panel-sum">Reliable, connected data and dashboards that make performance obvious at a glance. Good AI starts with good data.</p>
+              <ol class="pipe" aria-label="How it flows"><li>Sources</li><li>Ingest</li><li>Clean and model</li><li>Warehouse</li><li>Dashboards</li></ol>
+              <div class="panel-items">
+                <div><b>Cleaning and modelling</b><p>Scattered spreadsheets turned into one trustworthy source.</p></div>
+                <div><b>ETL pipelines</b><p>Data flowing on schedule from your apps into one place.</p></div>
+                <div><b>Dashboards</b><p>Interactive Power BI, Tableau and Looker Studio reports.</p></div>
+                <div><b>Automated insights</b><p>KPI tracking and plain-language summaries in your inbox.</p></div>
+              </div>
+              <dl class="panel-meta"><div><dt>You receive</dt><dd>Data model · Pipeline · Dashboard · Insight report</dd></div><div><dt>Stack</dt><dd>SQL · Pandas · Power BI · Tableau · Looker Studio · Airflow</dd></div></dl>
+      <a href="#contact" class="btn btn-volt btn-sm dlg-cta">Discuss this with us <span class="arr" aria-hidden="true">→</span></a>
+    </div>
+  </dialog>
+  <dialog class="cap-dialog" id="d-mlops" aria-labelledby="dh-mlops">
+    <div class="dlg-inner">
+      <button class="dlg-close" aria-label="Close">×</button>
+      <p class="panel-kicker">From notebook to production</p>
+              <h3 id="dh-mlops">MLOps and AI deployment</h3>
+              <p class="panel-sum">We take AI out of the experiment and into daily use: fast, secure, monitored and easy to improve.</p>
+              <ol class="pipe" aria-label="How it flows"><li>Package</li><li>CI/CD</li><li>Serve API</li><li>Trace and evaluate</li><li>Retrain</li></ol>
+              <div class="panel-items">
+                <div><b>Model serving and APIs</b><p>Secure endpoints your applications can call at scale.</p></div>
+                <div><b>Cloud or on-premise</b><p>AWS, Google Cloud, Azure, or your own servers for sensitive data.</p></div>
+                <div><b>Monitoring and retraining</b><p>Accuracy, cost and drift tracked, with retraining when needed.</p></div>
+                <div><b>LLM observability</b><p>Every response traced, scored and debuggable.</p></div>
+              </div>
+              <dl class="panel-meta"><div><dt>You receive</dt><dd>Production deployment · CI/CD pipeline · Monitoring dashboard</dd></div><div><dt>Stack</dt><dd>FastAPI · Docker · GitHub Actions · MLflow · LangSmith</dd></div></dl>
+      <a href="#contact" class="btn btn-volt btn-sm dlg-cta">Discuss this with us <span class="arr" aria-hidden="true">→</span></a>
+    </div>
+  </dialog>
+
+  <!-- ============================== FOOTER ============================== -->
+  <footer class="footer">
+    <div class="wrap">
+      <div class="foot-top">
+        <div class="foot-brand">
+          <a href="#top" class="logo" aria-label="ONARIMA AI home">
+            <svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="10" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="16" cy="16" r="3.5" class="logo-core"/></svg>
+            <span>ONARIMA<b>AI</b></span>
+          </a>
+          <p>An AI engineering studio helping organisations automate work, understand their data and launch AI products.</p>
+          <!-- TODO: connect to a newsletter service later -->
+          <form class="news" id="newsForm">
+            <label class="sr" for="newsEmail">Email for monthly AI notes</label>
+            <input id="newsEmail" type="email" required placeholder="Monthly AI notes, no spam">
+            <button class="btn btn-volt btn-sm" type="submit">Subscribe</button>
+          </form>
+        </div>
+        <nav class="foot-col" aria-label="Capabilities"><h4>Capabilities</h4>
+          <a href="#capabilities" data-goto="strategy">AI strategy</a><a href="#capabilities" data-goto="genai">LLM and RAG</a><a href="#capabilities" data-goto="agents">Agents</a><a href="#capabilities" data-goto="conversational">Conversational AI</a><a href="#capabilities" data-goto="ml">Machine learning</a><a href="#capabilities" data-goto="data">Data and BI</a><a href="#capabilities" data-goto="mlops">MLOps</a></nav>
+        <nav class="foot-col" aria-label="Company"><h4>Company</h4>
+          <a href="#about">About</a><a href="#work">Work</a><a href="#observability">How we build</a><a href="#engage">Engage</a><a href="#contact">Careers (soon)</a></nav>
+        <nav class="foot-col" aria-label="Resources"><h4>Resources</h4>
+          <a href="#faq">FAQ</a>
+          <a href="https://github.com/nikgarhwal" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+          <a href="https://huggingface.co/" target="_blank" rel="noopener noreferrer">Hugging Face ↗</a><!-- TODO: your Hugging Face profile --></nav>
+        <nav class="foot-col" aria-label="Social"><h4>Connect</h4>
+          <!-- TODO: add real social links -->
+          <a href="#contact">LinkedIn (soon)</a><a href="#contact">X (soon)</a><a href="#contact">YouTube (soon)</a><a href="#contact">Contact</a></nav>
+      </div>
+      <div class="foot-bottom">
+        <span>© 2026 ONARIMA AI. All rights reserved.</span>
+        <span class="foot-sys"><i class="live-dot"></i>All systems normal</span>
+        <span><a href="#contact">Privacy policy (soon)</a> · <a href="#contact">Terms (soon)</a></span>
+      </div>
     </div>
     <div class="foot-giant" aria-hidden="true">ONARIMA</div>
   </footer>
-
 </body>
 </html>
