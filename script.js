@@ -1,8 +1,8 @@
 // script.js = the INTERACTION on the site.
 // Lines starting with // are comments (notes for you, ignored by the browser).
- 
+
 const root = document.documentElement;
- 
+
 // ---------- 1. Light / dark theme switch ----------
 // The chosen theme is saved in the browser (localStorage) so it is remembered next visit.
 document.getElementById("themeToggle").addEventListener("click", () => {
@@ -11,11 +11,11 @@ document.getElementById("themeToggle").addEventListener("click", () => {
   try { localStorage.setItem("theme", next); } catch (e) {}
   if (window.brainSetTheme) window.brainSetTheme(next); // recolor the 3D brain
 });
- 
+
 // ---------- 2. Header: add a shadow once you scroll ----------
 const nav = document.getElementById("nav");
 window.addEventListener("scroll", () => nav.classList.toggle("scrolled", window.scrollY > 10), { passive: true });
- 
+
 // ---------- 3. Phone menu ----------
 const burger = document.getElementById("burger");
 burger.addEventListener("click", () => {
@@ -26,7 +26,7 @@ document.querySelectorAll("#navLinks a").forEach((a) => a.addEventListener("clic
   nav.classList.remove("open");
   burger.setAttribute("aria-expanded", false);
 }));
- 
+
 // ---------- 4. Live demo console ----------
 const demos = [
   { task: "Reply to every new enquiry within 2 minutes and log it in our CRM",
@@ -48,7 +48,7 @@ const bubble = document.getElementById("bubble");
 const chips = document.querySelectorAll(".chip");
 let current = 0, runId = 0;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
- 
+
 function say(text) {
   bubble.classList.add("swap");
   setTimeout(() => { bubble.textContent = text; bubble.classList.remove("swap"); }, 300);
@@ -81,7 +81,7 @@ async function playDemo(index) {
 }
 chips.forEach((chip) => chip.addEventListener("click", () => playDemo(current = Number(chip.dataset.demo))));
 playDemo(0);
- 
+
 // Nari's eyes follow the mouse
 const eyes = document.querySelector(".nari-spot .nari-eyes");
 const nariSvg = document.querySelector(".nari-spot .nari");
@@ -92,7 +92,7 @@ window.addEventListener("mousemove", (e) => {
   const dist = Math.hypot(dx, dy) || 1;
   eyes.style.transform = `translate(${(dx / dist) * 5}px, ${(dy / dist) * 4}px)`;
 });
- 
+
 // ---------- 5. Capability tabs ----------
 const tabs = document.querySelectorAll(".svc-tab");
 function openTab(name) {
@@ -101,7 +101,7 @@ function openTab(name) {
 }
 tabs.forEach((tab) => tab.addEventListener("click", () => openTab(tab.dataset.tab)));
 document.querySelectorAll("[data-goto]").forEach((link) => link.addEventListener("click", () => openTab(link.dataset.goto)));
- 
+
 // ---------- 6. Savings calculator ----------
 const inr = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
 const ids = ["people", "hours", "cost", "share"];
@@ -125,7 +125,7 @@ function calculate() {
 }
 ids.forEach((id) => document.getElementById(id).addEventListener("input", calculate));
 calculate();
- 
+
 // ---------- 7. Scroll reveal ----------
 const observer = new IntersectionObserver((entries) => {
   entries.forEach((entry) => {
@@ -135,7 +135,7 @@ const observer = new IntersectionObserver((entries) => {
   });
 }, { threshold: 0.12 });
 document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
- 
+
 // ---------- 8. Scroll-linked effects: sliding words and the self-drawing process line ----------
 const rows = document.querySelectorAll(".k-row");
 const drawPath = document.getElementById("drawPath");
@@ -151,7 +151,7 @@ function onScroll() {
 }
 window.addEventListener("scroll", onScroll, { passive: true });
 onScroll();
- 
+
 // ---------- 9. 3D tilt + glow on cards ----------
 document.querySelectorAll(".tilt").forEach((card) => {
   card.addEventListener("mousemove", (e) => {
@@ -164,7 +164,7 @@ document.querySelectorAll(".tilt").forEach((card) => {
   });
   card.addEventListener("mouseleave", () => { card.style.transform = ""; });
 });
- 
+
 // ---------- 10. Contact form: opens the visitor's email app ----------
 const BUSINESS_EMAIL = "YOUR-EMAIL@example.com"; // TODO: your real email
 document.getElementById("contactForm").addEventListener("submit", (e) => {
@@ -174,7 +174,7 @@ document.getElementById("contactForm").addEventListener("submit", (e) => {
   const body = encodeURIComponent(`Name: ${f.name.value}\nEmail: ${f.email.value}\n\n${f.message.value}`);
   window.location.href = `mailto:${BUSINESS_EMAIL}?subject=${subject}&body=${body}`;
 });
- 
+
 // =====================================================================
 // 11. THE 3D BRAIN (uses the Three.js library loaded in index.html)
 // How it works:
@@ -193,10 +193,10 @@ window.addEventListener("load", () => {
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
   camera.position.set(0, 0.1, 3.7);
- 
+
   const brain = new THREE.Group();
   scene.add(brain);
- 
+
   // A soft round dot texture drawn on a tiny canvas
   const dot = document.createElement("canvas");
   dot.width = dot.height = 64;
@@ -208,18 +208,18 @@ window.addEventListener("load", () => {
   g.fillStyle = grad;
   g.fillRect(0, 0, 64, 64);
   const dotTexture = new THREE.CanvasTexture(dot);
- 
+
   // --- Build the point positions ---
   const positions = [];
   const shade = [];          // 0..1 front-to-back, used for the color gradient
   const rand = (a, b) => a + Math.random() * (b - a);
- 
+
   function foldNoise(x, y, z) {
     // overlapping waves = brain-like folds (gyri and sulci)
     return Math.sin(x * 9 + Math.sin(y * 7)) * Math.cos(y * 8 + z * 5) * 0.5 +
            Math.sin(z * 11 + x * 4) * Math.cos(x * 6 - y * 3) * 0.5;
   }
- 
+
   // Cerebrum: two hemispheres
   for (const side of [-1, 1]) {
     for (let i = 0; i < 2600; i++) {
@@ -250,7 +250,7 @@ window.addEventListener("load", () => {
     positions.push(Math.cos(a) * 0.1, -0.45 - h * 0.45, Math.sin(a) * 0.1 - 0.25 - h * 0.1);
     shade.push(0.3);
   }
- 
+
   const count = positions.length / 3;
   const geo = new THREE.BufferGeometry();
   geo.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
@@ -258,7 +258,7 @@ window.addEventListener("load", () => {
   geo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
   const pointsMat = new THREE.PointsMaterial({ size: 0.04, map: dotTexture, vertexColors: true, transparent: true, depthWrite: false, sizeAttenuation: true });
   brain.add(new THREE.Points(geo, pointsMat));
- 
+
   // --- Neural connections: join each sampled dot to its nearest neighbours ---
   const linePos = [];
   const segments = [];
@@ -278,7 +278,7 @@ window.addEventListener("load", () => {
   lineGeo.setAttribute("position", new THREE.Float32BufferAttribute(linePos, 3));
   const lineMat = new THREE.LineBasicMaterial({ transparent: true, depthWrite: false });
   brain.add(new THREE.LineSegments(lineGeo, lineMat));
- 
+
   // --- Sparks travelling along the connections ---
   const SPARKS = 90;
   const sparkGeo = new THREE.BufferGeometry();
@@ -287,7 +287,7 @@ window.addEventListener("load", () => {
   const sparkMat = new THREE.PointsMaterial({ size: 0.09, map: dotTexture, color: 0xc8f542, transparent: true, depthWrite: false });
   brain.add(new THREE.Points(sparkGeo, sparkMat));
   const sparks = Array.from({ length: SPARKS }, () => ({ seg: segments[Math.floor(Math.random() * segments.length)], t: Math.random(), speed: rand(0.008, 0.02) }));
- 
+
   // --- Colors for each theme ---
   function setTheme(theme) {
     const light = theme === "light";
@@ -310,7 +310,7 @@ window.addEventListener("load", () => {
   }
   setTheme(root.dataset.theme);
   window.brainSetTheme = setTheme;
- 
+
   // --- Size the canvas to its box ---
   function resize() {
     const w = box.clientWidth, h = box.clientHeight;
@@ -320,7 +320,7 @@ window.addEventListener("load", () => {
   }
   new ResizeObserver(resize).observe(box);
   resize();
- 
+
   // --- Drag to rotate, mouse to tilt ---
   let dragging = false, lastX = 0, lastY = 0, velY = 0.004, rotX = 0.15, targetTiltX = 0, targetTiltY = 0;
   box.addEventListener("pointerdown", (e) => { dragging = true; lastX = e.clientX; lastY = e.clientY; box.setPointerCapture(e.pointerId); });
@@ -335,16 +335,16 @@ window.addEventListener("load", () => {
     targetTiltY = (e.clientX / innerWidth - 0.5) * 0.4;
     targetTiltX = (e.clientY / innerHeight - 0.5) * 0.25;
   });
- 
+
   // --- Only animate while the brain is on screen (saves battery) ---
   let visible = true;
   new IntersectionObserver(([e]) => (visible = e.isIntersecting)).observe(box);
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
- 
+
   const spin = new THREE.Group();
   scene.remove(brain); spin.add(brain); scene.add(spin);
   brain.rotation.y = -0.6;
- 
+
   function animate(time) {
     requestAnimationFrame(animate);
     if (!visible) return;
@@ -367,4 +367,3 @@ window.addEventListener("load", () => {
   }
   requestAnimationFrame(animate);
 });
- 
